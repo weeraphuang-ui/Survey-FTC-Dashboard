@@ -1,0 +1,5 @@
+# ใช้ตอนทดสอบในเครื่องด้วย `npx wrangler pages dev` เท่านั้น (ห้าม commit ไฟล์ .dev.vars จริง)
+USERS='[{"u":"admin","name":"ชื่อคุณ","role":"admin","salt":"...","hash":"..."}]'
+SESSION_SECRET=ใส่ข้อความสุ่มยาวอย่างน้อย32ตัว
+APPS_SCRIPT_URL=https://script.google.com/macros/s/XXXX/exec
+APPS_SCRIPT_KEY=ใส่APIKEYเดียวกับในAppsScript

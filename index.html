@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Survey Tracker NEA R6</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#0f1e27;--mut:#5b6b75;--line:#dfe5e9;--acc:#ff6a13;
+--s-none:#9aa6ad;--s-planned:#2f7de1;--s-late:#e0344f;--s-surveyed:#f2a20c;--s-submitted:#8a5cf0;--s-passed:#14a37f;--s-fail:#b4235a;--s-paid:#0b7a5e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(3vw,14px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.badge{display:inline-flex;align-items:center;font-size:13px;font-weight:600;white-space:nowrap;padding:2px 10px;border-radius:99px;color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.btn{min-height:42px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.tab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:#0f1e27}
+#login form{width:min(380px,100%);padding:28px}
+#login h1{margin:0 0 4px;font-size:28px;line-height:1.1}#login h1 b{color:var(--acc)}
+#login p{margin:0 0 18px;color:var(--mut);font-size:14px}
+#login label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+#login input{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+#login .btn{width:100%;margin-top:18px;min-height:48px;font-size:16px}
+#lerr{color:var(--s-late);font-size:14px;min-height:22px;margin-top:8px}
+
+/* header */
+header{background:#0f1e27;color:#eef4f6;padding:16px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(22px,3vw,32px);line-height:1.1;margin:0;font-weight:700}
+header h1 b{color:var(--acc)}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#a9bcc5}
+.who .btn{background:#1b2f3a;border-color:#2c4552;color:#eef4f6;min-height:38px}
+.live i{width:8px;height:8px;border-radius:50%;background:#3ddc97;display:inline-block;margin-right:6px}
+.live.err i{background:#ff5d73}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;margin-top:16px;background:#2c4552;border-radius:12px 12px 0 0;overflow:hidden}
+.kpi{background:#152833;padding:12px 14px}
+.kpi span{display:block;font-size:13px;color:#a9bcc5}
+.kpi strong{font-size:clamp(22px,2.6vw,30px);line-height:1.15;font-weight:700;white-space:nowrap}
+.kpi small{font-size:13px;color:#a9bcc5;margin-left:4px}
+.kpi.hot strong{color:var(--acc)}
+.tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+.tab{padding:10px 18px;border-radius:10px 10px 0 0;color:#a9bcc5;text-decoration:none;font-weight:600;white-space:nowrap}
+.tab[aria-current=page]{background:var(--bg);color:var(--ink)}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:460px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* map view */
+.view{display:none;padding:16px 0 40px}.view.on{display:block}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.filters input{flex:1 1 220px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.filters select{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:0 0 10px}
+.legend button{background:none;border:0;padding:4px 2px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--mut);font-size:13px}
+.legend button[aria-pressed=false]{opacity:.35}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.mapwrap{position:relative;overflow:hidden;padding:0}
+#map{height:min(74vh,700px);min-height:420px;border-radius:14px;z-index:0}
+.mapbar{position:absolute;left:10px;top:10px;z-index:500;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 70px)}
+.seg{display:inline-flex;background:#fff;border-radius:10px;box-shadow:0 1px 4px #0003;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 12px;min-height:40px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#0f1e27;color:#fff}
+.mapbar select{min-height:40px;border:0;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;box-shadow:0 1px 4px #0003;background:#fff}
+.lbl{background:#fff;border:0;border-radius:6px;padding:1px 6px;font:600 12px "IBM Plex Sans Thai",sans-serif;color:#0f1e27;box-shadow:0 1px 3px #0004}
+.lbl::before{display:none}
+.leaflet-container{font-family:inherit}
+.side{display:flex;flex-direction:column;gap:12px;max-height:min(74vh,700px)}
+.list{overflow:auto;padding:4px}
+.row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border:0;border-radius:10px;background:none;cursor:pointer;min-height:44px}
+.row:hover,.row.sel{background:#fff1e8}
+.row b{font-size:15px}.row em{font-style:normal;color:var(--mut);font-size:13px;display:block}
+.row .r{margin-left:auto;text-align:right;font-size:13px;color:var(--mut);white-space:nowrap}
+.detail{padding:16px}
+.detail h2{margin:0;font-size:26px;line-height:1.1}
+.detail .du{color:var(--mut);font-size:13px;margin:2px 0 10px;overflow-wrap:anywhere}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:12px 0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts .wide{grid-column:1/-1}
+.empty{padding:16px;color:var(--mut);font-size:14px}
+@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}.side{max-height:none}.list{max-height:420px}#map{height:62vh}}
+
+/* summary */
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sgrid .card{padding:18px}.sgrid h3{margin:0 0 12px;font-size:18px}
+.wide2{grid-column:1/-1}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line)}
+.lotrow{display:grid;grid-template-columns:90px minmax(0,1fr) 80px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.lotrow .n{text-align:right;color:var(--mut);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.day{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.day:last-child{border:0}
+.day time{font-weight:700;font-size:18px;line-height:1.2}.day time small{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;white-space:nowrap}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.money span{display:block;font-size:13px;color:var(--mut)}.money b{font-size:24px;white-space:nowrap}
+@media(max-width:760px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.ttools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ttools input{flex:1 1 240px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.tbl th{cursor:pointer;position:sticky;top:0;background:var(--card)}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:#fff1e8}
+</style>
+</head>
+<body>
+
+<div id="login" class="hide">
+ <form class="card" id="lform" autocomplete="on">
+  <h1>Survey Tracker <b>NEA R6</b></h1>
+  <p>เข้าสู่ระบบเพื่อดูข้อมูลไซต์ Survey</p>
+  <label for="lu">ชื่อผู้ใช้</label><input id="lu" name="username" autocomplete="username" required>
+  <label for="lp">รหัสผ่าน</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
+  <button class="btn pri" type="submit" id="lbtn">เข้าสู่ระบบ</button>
+  <div id="lerr" role="alert"></div>
+ </form>
+</div>
+
+<div id="app" class="hide">
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1>Survey Tracker <b>UPG1500</b> NEA R6</h1>
+   <div class="who"><span class="live" id="live"><i></i><span id="liveTxt">กำลังโหลด…</span></span>
+    <button class="btn" id="refresh" type="button">↻ รีเฟรช</button>
+    <span id="uname"></span><button class="btn" id="logout" type="button">ออกจากระบบ</button></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <nav class="tabs" aria-label="มุมมอง">
+   <a class="tab" href="#map" data-v="map">แผนที่</a><a class="tab" href="#summary" data-v="summary">สรุป</a><a class="tab" href="#table" data-v="table">ตารางทั้งหมด</a>
+  </nav>
+ </div>
+</header>
+<main class="wrap">
+<section class="view" id="v-map">
+ <div class="filters">
+  <input id="q" type="search" placeholder="ค้นหารหัสไซต์ หรือ DU Name เช่น UBR7140" autocomplete="off" aria-label="ค้นหาไซต์">
+  <select id="fLot" aria-label="Lot"></select><select id="fTeam" aria-label="ทีม"></select><select id="fAdm" aria-label="Admin"></select>
+ </div>
+ <div class="legend" id="legend"></div>
+ <div class="mapgrid">
+  <div class="card mapwrap">
+   <div id="map"></div>
+   <div class="mapbar">
+    <div class="seg" id="base"><button type="button" data-b="sat" aria-pressed="true">ดาวเทียม</button><button type="button" data-b="road" aria-pressed="false">แผนที่ถนน</button></div>
+    <select id="lblSel" aria-label="ป้ายชื่อบนหมุด">
+     <option value="site">ป้าย: Site</option><option value="du">ป้าย: DU Name</option><option value="team">ป้าย: ทีม</option>
+     <option value="adm">ป้าย: Admin</option><option value="lot">ป้าย: Lot</option><option value="plan">ป้าย: แผน Survey</option>
+     <option value="st">ป้าย: สถานะ</option><option value="none">ไม่แสดงป้าย</option>
+    </select>
+    <button class="btn" id="me" type="button" style="min-height:40px;box-shadow:0 1px 4px #0003;border:0">◎ ตำแหน่งฉัน</button>
+   </div>
+  </div>
+  <div class="side">
+   <div class="card" id="detail"><div class="empty">แตะหมุดบนแผนที่หรือเลือกจากรายการ เพื่อดูรายละเอียดและนำทาง</div></div>
+   <div class="card list" id="list"></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v-summary"><div class="sgrid">
+ <div class="card wide2"><h3>ความคืบหน้าแต่ละ Lot</h3><div id="lots"></div><div class="legend" id="legend2" style="margin:8px 0 0"></div></div>
+ <div class="card"><h3>งานที่กำลังจะถึง (7 วัน)</h3><div id="soon"></div></div>
+ <div class="card"><h3>ต้องตามงาน</h3><div id="late"></div></div>
+ <div class="card wide2"><h3>ภาระงาน Admin Report</h3><div class="scroll"><table id="adm"></table></div></div>
+ <div class="card" id="teamCard"><h3>แยกตามทีมช่าง</h3><div class="scroll"><table id="team"></table></div></div>
+ <div class="card hide" id="payCard"><h3>การจ่ายเงินช่าง <span class="badge" style="background:#0f1e27">Admin</span></h3><div id="pay"></div></div>
+</div></section>
+
+<section class="view" id="v-table">
+ <div class="ttools"><input id="tq" type="search" placeholder="ค้นหาในตาราง" aria-label="ค้นหาในตาราง"><span id="tcount" style="align-self:center;color:var(--mut);font-size:14px"></span></div>
+ <div class="card tbl scroll"><table id="tbl"></table></div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const ST={none:["ยังไม่มีแผน","--s-none"],planned:["รอ Survey","--s-planned"],late:["เลยแผน Survey","--s-late"],surveyed:["Survey แล้ว","--s-surveyed"],submitted:["ส่ง Report แล้ว","--s-submitted"],fail:["Report ไม่ผ่าน","--s-fail"],passed:["Report ผ่าน","--s-passed"],paid:["จ่ายครบ","--s-paid"]};
+const ORDER=["none","planned","late","surveyed","submitted","fail","passed","paid"];
+const HEX={none:"#9aa6ad",planned:"#2f7de1",late:"#e0344f",surveyed:"#f2a20c",submitted:"#8a5cf0",fail:"#b4235a",passed:"#14a37f",paid:"#0b7a5e"};
+const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const badge=k=>`<span class="badge" style="background:${HEX[k]}">${ST[k][0]}</span>`;
+const today=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())})();
+const pd=s=>{const m=String(s||"").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
+const num=s=>{const n=parseFloat(String(s||"").replace(/,/g,""));return isFinite(n)?n:0};
+const fmt=n=>n.toLocaleString("th-TH",{maximumFractionDigits:0});
+const TH=["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."],dd=d=>`${d.getDate()}/${d.getMonth()+1}`;
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let S=[],ROLE="viewer",sel=null,hidden=new Set(),sortK="site",sortD=1,map=null,markers=new Map(),timer=null;
+const isAdmin=()=>ROLE==="admin";
+
+/* ---------- auth ---------- */
+async function api(path,opt){const r=await fetch(path,{credentials:"same-origin",...opt});if(r.status===401){showLogin();throw new Error("auth")}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j}
+function showLogin(){clearInterval(timer);$("#app").classList.add("hide");$("#login").classList.remove("hide");$("#lu").focus()}
+$("#lform").addEventListener("submit",async e=>{e.preventDefault();$("#lerr").textContent="";$("#lbtn").disabled=true;$("#lbtn").textContent="กำลังเข้าสู่ระบบ…";
+ try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("#lu").value,password:$("#lp").value})});const j=await r.json().catch(()=>({}));
+  if(!r.ok){$("#lerr").textContent=j.error||"เข้าสู่ระบบไม่สำเร็จ";return}$("#lp").value="";start()}
+ catch(err){$("#lerr").textContent="เชื่อมต่อเซิร์ฟเวอร์ไม่ได้"}finally{$("#lbtn").disabled=false;$("#lbtn").textContent="เข้าสู่ระบบ"}});
+$("#logout").onclick=async()=>{try{await fetch("/api/logout",{method:"POST"})}catch(e){}S=[];showLogin()};
+
+async function start(){$("#login").classList.add("hide");$("#app").classList.remove("hide");initMap();route();await refresh();clearInterval(timer);timer=setInterval(refresh,120000)}
+async function refresh(){const lt=$("#liveTxt");lt.textContent="กำลังโหลดข้อมูล…";
+ try{const j=await api("/api/data");ROLE=j.role;$("#uname").textContent=j.name+(isAdmin()?" · Admin":"");load(j.sites);
+  const d=j.at?new Date(j.at):new Date();$("#live").className="live";lt.textContent=`ข้อมูลจาก Google Sheet · ${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
+ catch(e){if(e.message!=="auth"){$("#live").className="live err";lt.textContent="โหลดข้อมูลไม่สำเร็จ: "+e.message}}}
+$("#refresh").onclick=refresh;
+
+/* ---------- data ---------- */
+function load(rows){S=rows.map(o=>{o.site=o.site||String(o.du||"").slice(0,7);o.la=parseFloat(o.lat);o.lo=parseFloat(o.lon);o.geo=isFinite(o.la)&&isFinite(o.lo)&&o.la!==0;
+ const rep=String(o.rep||"").toLowerCase(),plan=pd(o.plan);
+ o.st=o.p2d?"paid":rep==="pass"?"passed":rep==="fail"?"fail":o.asub?"submitted":o.asv?"surveyed":plan?(plan<today?"late":"planned"):"none";return o});render()}
+const uniq=k=>[...new Set(S.map(s=>s[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"th"));
+function filtered(){const q=$("#q").value.trim().toLowerCase(),L=$("#fLot").value,T=$("#fTeam").value,A=$("#fAdm").value;
+ return S.filter(s=>(!q||(s.site+" "+s.du).toLowerCase().includes(q))&&(!L||s.lot===L)&&(!T||s.team===T)&&(!A||s.adm===A)&&!hidden.has(s.st))}
+function opts(id,label,vals){const e=$(id),cur=e.value;e.innerHTML=`<option value="">${label}: ทั้งหมด</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");if(vals.includes(cur))e.value=cur}
+function render(){
+ opts("#fLot","Lot",uniq("lot"));opts("#fTeam","ทีม",uniq("team"));opts("#fAdm","Admin",uniq("adm"));
+ const c=f=>S.filter(f).length,done=s=>ORDER.indexOf(s.st)>=3,sub=s=>["submitted","fail","passed","paid"].includes(s.st);
+ const k=[["ไซต์ทั้งหมด",S.length],["Survey แล้ว",c(done),"/"+S.length],["ส่ง Report แล้ว",c(sub)],["Report ผ่าน",c(s=>s.st==="passed"||s.st==="paid")],["เลยแผน Survey",c(s=>s.st==="late"),"",1]];
+ if(isAdmin())k.push(["จ่ายแล้ว (บาท)",fmt(S.reduce((a,s)=>a+num(s.paid),0)),"ค้าง "+fmt(S.reduce((a,s)=>a+num(s.out),0))]);
+ else k.push(["ยังไม่มี Admin",c(s=>!s.adm)]);
+ $("#kpis").innerHTML=k.map(([a,b,x,hot])=>`<div class="kpi${hot&&b?" hot":""}"><span>${a}</span><strong>${esc(b)}</strong>${x?`<small>${esc(x)}</small>`:""}</div>`).join("");
+ const present=ORDER.filter(k=>S.some(s=>s.st===k));
+ $("#legend").innerHTML=present.map(k=>`<button type="button" data-k="${k}" aria-pressed="${!hidden.has(k)}"><i class="dot" style="background:${HEX[k]}"></i>${ST[k][0]} (${c(s=>s.st===k)})</button>`).join("");
+ $("#legend2").innerHTML=present.map(k=>`<span style="display:inline-flex;gap:6px;align-items:center"><i class="dot" style="background:${HEX[k]}"></i>${ST[k][0]}</span>`).join("");
+ $("#payCard").classList.toggle("hide",!isAdmin());
+ drawMarkers();renderList();renderSummary();renderTable();if(sel)showDetail(sel,false);
+}
+
+/* ---------- map (Leaflet) ---------- */
+let bases={},labelLayer=null,meLayer=null,fitted=false;
+function initMap(){if(map||!window.L)return;
+ map=L.map("map",{zoomControl:true,preferCanvas:false}).setView([15.3,105.0],9);map.zoomControl.setPosition("topright");
+ bases.sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"});
+ labelLayer=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19});
+ bases.road=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"});
+ setBase(store.get("st_base","sat"));meEvents();$("#lblSel").value=store.get("st_lbl","site");
+}
+function setBase(b){if(!bases[b])b="sat";Object.values(bases).forEach(l=>map.removeLayer(l));map.removeLayer(labelLayer);bases[b].addTo(map);if(b==="sat")labelLayer.addTo(map);
+ document.querySelectorAll("#base button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.b===b));store.set("st_base",b)}
+$("#base").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&map)setBase(b.dataset.b)});
+function lblText(s){const m=$("#lblSel").value;return m==="none"?"":m==="st"?ST[s.st][0]:String(s[m]||"–")}
+function drawMarkers(){if(!map)return;const F=new Set(filtered().map(s=>s.site));
+ markers.forEach(m=>map.removeLayer(m));markers.clear();
+ for(const s of S){if(!s.geo||!F.has(s.site))continue;
+  const m=L.circleMarker([s.la,s.lo],{radius:9,color:"#fff",weight:2,fillColor:HEX[s.st],fillOpacity:1}).addTo(map);
+  const t=lblText(s);if(t)m.bindTooltip(esc(t),{permanent:true,direction:"right",offset:[10,0],className:"lbl"});
+  m.on("click",()=>showDetail(s.site,false));markers.set(s.site,m)}
+ if(!fitted&&markers.size){fitAll();fitted=true}
+}
+function fitAll(){const g=filtered().filter(s=>s.geo);if(g.length&&map)map.fitBounds(L.latLngBounds(g.map(s=>[s.la,s.lo])).pad(0.1))}
+$("#lblSel").addEventListener("change",()=>{store.set("st_lbl",$("#lblSel").value);drawMarkers();if(sel)hilite()});
+$("#me").onclick=()=>{if(!map)return;$("#me").textContent="◎ กำลังหาตำแหน่ง…";map.locate({setView:true,maxZoom:13,enableHighAccuracy:true})};
+function meEvents(){map.on("locationfound",e=>{$("#me").textContent="◎ ตำแหน่งฉัน";if(meLayer)map.removeLayer(meLayer);meLayer=L.layerGroup([L.circle(e.latlng,{radius:e.accuracy,color:"#2f7de1",weight:1,fillOpacity:.12}),L.circleMarker(e.latlng,{radius:7,color:"#fff",weight:3,fillColor:"#2f7de1",fillOpacity:1})]).addTo(map)});map.on("locationerror",()=>{$("#me").textContent="◎ ไม่ได้รับสิทธิ์ตำแหน่ง"})}
+function hilite(){markers.forEach((m,k)=>{m.setStyle({color:k===sel?"#ff6a13":"#fff",weight:k===sel?4:2});m.setRadius(k===sel?12:9)});const m=markers.get(sel);if(m)m.bringToFront()}
+
+/* ---------- list + detail ---------- */
+function renderList(){const F=filtered().sort((a,b)=>a.site.localeCompare(b.site));
+ $("#list").innerHTML=F.length?F.map(s=>`<button type="button" class="row${s.site===sel?" sel":""}" data-s="${esc(s.site)}"><i class="dot" style="background:${HEX[s.st]}"></i><span><b>${esc(s.site)}</b><em>${esc(s.lot)} · ${esc(s.team||"–")} · ${esc(s.adm||"ยังไม่มี Admin")}</em></span><span class="r">${ST[s.st][0]}<br>${esc(s.asv||s.plan||"–")}</span></button>`).join(""):`<div class="empty">ไม่พบไซต์ที่ตรงกับการค้นหา</div>`}
+function showDetail(site,zoom){const s=S.find(x=>x.site===site);if(!s)return;sel=site;
+ const f=[["Lot",s.lot],["ทีมช่าง",s.team],["Admin Report",s.adm],["วันรับงาน",s.rec],["แผน Survey",s.plan],["Survey จริง",s.asv],["แผนส่ง Report",s.psub],["ส่ง Report จริง",s.asub],["สถานะ Report",s.rep],["หมายเหตุ",s.rem]];
+ if(isAdmin())f.push(["ราคา (บาท)",s.price],["งวด 1 (บาท)",s.p1&&`${s.p1}${s.p1d?" · "+s.p1d:""}`],["งวด 2 (บาท)",s.p2&&`${s.p2}${s.p2d?" · "+s.p2d:""}`],["จ่ายแล้ว (บาท)",s.paid],["ค้างจ่าย (บาท)",s.out]);
+ f.push(["พิกัด",s.geo?`${s.la.toFixed(6)}, ${s.lo.toFixed(6)}`:"ไม่มีพิกัด"]);
+ const q=s.geo?`${s.la},${s.lo}`:"";
+ $("#detail").innerHTML=`<div class="detail"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2>${esc(s.site)}</h2>${badge(s.st)}</div><div class="du">${esc(s.du)}</div>
+ ${s.geo?`<div class="acts"><a class="btn pri wide" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}&travelmode=driving" target="_blank" rel="noopener">➤ นำทางด้วย Google Maps</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">เปิดใน Google Maps</a><button class="btn" type="button" id="cp">คัดลอกพิกัด</button></div>`:""}
+ <dl class="kv">${f.filter(x=>x[1]).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>`;
+ const cp=$("#cp");if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(q);cp.textContent="คัดลอกแล้ว ✓"}catch(e){cp.textContent=q}};
+ document.querySelectorAll(".row").forEach(r=>r.classList.toggle("sel",r.dataset.s===site));hilite();
+ if(zoom&&s.geo&&map){map.setView([s.la,s.lo],Math.max(map.getZoom(),14));if(innerWidth<900)$("#detail").scrollIntoView({behavior:"smooth",block:"start"})}
+}
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".row");if(b)showDetail(b.dataset.s,true)});
+$("#legend").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;hidden.has(k)?hidden.delete(k):hidden.add(k);render()});
+["#q","#fLot","#fTeam","#fAdm"].forEach(id=>$(id).addEventListener("input",()=>{drawMarkers();renderList();hilite()}));
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){const F=filtered();if(F.length===1)showDetail(F[0].site,true);else fitAll()}});
+
+/* ---------- summary ---------- */
+function renderSummary(){
+ $("#lots").innerHTML=uniq("lot").map(l=>{const g=S.filter(s=>s.lot===l),n=g.length,d=g.filter(s=>ORDER.indexOf(s.st)>=3).length;
+  return `<div class="lotrow"><b>${esc(l)}</b><div class="bar">${ORDER.map(k=>{const c=g.filter(s=>s.st===k).length;return c?`<span title="${ST[k][0]} ${c}" style="width:${c/n*100}%;background:${HEX[k]}"></span>`:""}).join("")}</div><span class="n">${d}/${n} Survey</span></div>`}).join("");
+ const chips=a=>a.map(s=>`<button type="button" class="chip" data-go="${esc(s.site)}">${esc(s.site)}</button>`).join("");
+ const days=[];for(let i=0;i<7;i++){const d=new Date(today);d.setDate(d.getDate()+i);const sv=S.filter(s=>!s.asv&&!s.asub&&+pd(s.plan)===+d),sb=S.filter(s=>!s.asub&&+pd(s.psub)===+d);if(sv.length||sb.length)days.push([d,sv,sb])}
+ $("#soon").innerHTML=days.length?days.map(([d,sv,sb])=>`<div class="day"><time>${dd(d)}<small>${TH[d.getDay()]}${+d===+today?" วันนี้":""}</small></time><div>${sv.length?`<div style="font-size:13px;color:var(--mut)">Survey ${sv.length} ไซต์</div><div class="chips">${chips(sv)}</div>`:""}${sb.length?`<div style="font-size:13px;color:var(--mut);margin-top:6px">ส่ง Report ${sb.length} ไซต์</div><div class="chips">${chips(sb)}</div>`:""}</div></div>`).join(""):`<div class="empty">ไม่มีงานตามแผนใน 7 วันข้างหน้า</div>`;
+ const blk=(t,a)=>a.length?`<div style="margin-bottom:12px"><div style="font-size:14px;font-weight:600;margin-bottom:6px">${t} (${a.length})</div><div class="chips">${chips(a)}</div></div>`:"";
+ $("#late").innerHTML=(blk("เลยแผน Survey แต่ยังไม่มีวันเข้าจริง",S.filter(s=>s.st==="late"))+blk("เลยแผนส่ง Report",S.filter(s=>!s.asub&&pd(s.psub)&&pd(s.psub)<today))+blk("Survey แล้วแต่ยังไม่มี Admin",S.filter(s=>s.asv&&!s.adm))+blk("ยังไม่มีแผน Survey",S.filter(s=>s.st==="none")))||`<div class="empty">ไม่มีงานค้าง ✓</div>`;
+ $("#adm").innerHTML=`<thead><tr><th>Admin</th><th class="num">ไซต์</th><th class="num">ส่ง Report แล้ว</th><th class="num">ยังไม่ส่ง</th><th>กำหนดส่งถัดไป</th></tr></thead><tbody>`+uniq("adm").map(a=>{const g=S.filter(s=>s.adm===a),pend=g.filter(s=>!s.asub),nx=pend.map(s=>[pd(s.psub),s]).filter(x=>x[0]).sort((x,y)=>x[0]-y[0])[0];
+  return `<tr><td><b>${esc(a)}</b></td><td class="num">${g.length}</td><td class="num">${g.length-pend.length}</td><td class="num">${pend.length}</td><td>${nx?`${dd(nx[0])} · ${esc(nx[1].site)}${nx[0]<today?' '+badge("late").replace(ST.late[0],"เลยกำหนด"):""}`:"–"}</td></tr>`}).join("")+`<tr><td style="color:var(--mut)">ยังไม่มี Admin</td><td class="num">${S.filter(s=>!s.adm).length}</td><td></td><td></td><td></td></tr></tbody>`;
+ $("#team").innerHTML=`<thead><tr><th>ทีม</th><th class="num">ไซต์</th><th class="num">Survey แล้ว</th><th class="num">เลยแผน</th></tr></thead><tbody>`+uniq("team").map(t=>{const g=S.filter(s=>s.team===t);return `<tr><td><b>${esc(t)}</b></td><td class="num">${g.length}</td><td class="num">${g.filter(s=>ORDER.indexOf(s.st)>=3).length}</td><td class="num">${g.filter(s=>s.st==="late").length}</td></tr>`}).join("")+`</tbody>`;
+ if(isAdmin()){const sum=(g,k)=>g.reduce((a,s)=>a+num(s[k]),0);
+  $("#pay").innerHTML=`<div class="money"><div><span>มูลค่างานที่มีราคา</span><b>${fmt(sum(S,"price"))}</b></div><div><span>จ่ายแล้ว</span><b>${fmt(sum(S,"paid"))}</b></div><div><span>ค้างจ่าย</span><b style="color:var(--acc)">${fmt(sum(S,"out"))}</b></div></div><table><thead><tr><th>Lot</th><th class="num">มีราคา</th><th class="num">จ่ายแล้ว</th><th class="num">ค้าง</th></tr></thead><tbody>${uniq("lot").map(l=>{const g=S.filter(s=>s.lot===l);return `<tr><td>${esc(l)}</td><td class="num">${g.filter(s=>num(s.price)).length}/${g.length}</td><td class="num">${fmt(sum(g,"paid"))}</td><td class="num">${fmt(sum(g,"out"))}</td></tr>`}).join("")}</tbody></table>`}
+ else $("#pay").innerHTML="";
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){location.hash="map";setTimeout(()=>{map&&map.invalidateSize();showDetail(b.dataset.go,true)},60)}});
+
+/* ---------- table ---------- */
+function cols(){const c=[["site","ไซต์"],["du","DU Name"],["lot","Lot"],["team","ทีม"],["adm","Admin"],["plan","แผน Survey","d"],["asv","Survey จริง","d"],["psub","แผนส่ง Report","d"],["asub","ส่ง Report จริง","d"],["st","สถานะ"]];
+ if(isAdmin())c.push(["paid","จ่ายแล้ว","n"],["out","ค้างจ่าย","n"]);return c}
+function renderTable(){const TC=cols(),q=$("#tq").value.trim().toLowerCase();if(!TC.find(x=>x[0]===sortK))sortK="site";
+ const val=(s,[k,,t])=>t==="d"?(pd(s[k])||0):t==="n"?num(s[k]):k==="st"?ORDER.indexOf(s.st):String(s[k]||"");
+ const c=TC.find(x=>x[0]===sortK);const R=S.filter(s=>!q||[s.site,s.du,s.lot,s.team,s.adm,s.plan,s.asv,s.psub,s.asub,ST[s.st][0]].join(" ").toLowerCase().includes(q)).sort((a,b)=>{const x=val(a,c),y=val(b,c);return (x>y?1:x<y?-1:0)*sortD});
+ $("#tcount").textContent=`${R.length} จาก ${S.length} ไซต์`;
+ $("#tbl").innerHTML=`<thead><tr>${TC.map(([k,l,t])=>`<th class="${t==="n"?"num":""}" data-k="${k}">${l}${k===sortK?(sortD>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>${R.map(s=>`<tr class="click" data-go="${esc(s.site)}">${TC.map(([k,,t])=>k==="st"?`<td>${badge(s.st)}</td>`:`<td class="${t==="n"?"num":""}" style="white-space:nowrap">${esc(s[k]||"–")}</td>`).join("")}</tr>`).join("")}</tbody>`}
+$("#tbl").addEventListener("click",e=>{const th=e.target.closest("th");if(th){const k=th.dataset.k;sortD=k===sortK?-sortD:1;sortK=k;renderTable()}});
+$("#tq").addEventListener("input",renderTable);
+
+/* ---------- routing ---------- */
+function route(){const v=["map","summary","table"].includes(location.hash.slice(1))?location.hash.slice(1):"map";
+ document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.v===v?"page":"false"));
+ if(v==="map"&&map)setTimeout(()=>map.invalidateSize(),30)}
+addEventListener("hashchange",route);
+
+/* ---------- boot ---------- */
+fetch("/api/me",{credentials:"same-origin"}).then(r=>r.ok?start():showLogin()).catch(showLogin);
+}
+</script>
+</body>
+</html>

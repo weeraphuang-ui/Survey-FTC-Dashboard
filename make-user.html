@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สร้างผู้ใช้ Survey Tracker</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:30px auto;padding:0 16px;color:#0f1e27}
+h1{font-size:24px}label{display:block;margin:10px 0 4px;font-weight:600}
+input,select{font:inherit;padding:8px 10px;width:100%;border:1px solid #cbd5da;border-radius:8px}
+button{font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:0;background:#ff6a13;color:#fff;margin-top:12px;cursor:pointer}
+button.alt{background:#0f1e27}
+textarea{width:100%;min-height:150px;font:13px/1.4 ui-monospace,monospace;padding:10px;border-radius:8px;border:1px solid #cbd5da}
+.note{background:#f4f6f8;padding:10px 14px;border-radius:8px;font-size:14px}
+</style></head><body>
+<h1>สร้างผู้ใช้สำหรับ Survey Tracker</h1>
+<p class="note">หน้านี้ทำงานในเครื่องของคุณเท่านั้น ไม่ส่งรหัสผ่านไปที่ไหน รหัสผ่านจะถูกแปลงเป็น hash ก่อนนำไปใส่ใน Cloudflare (ตัวแปร <b>USERS</b>)</p>
+<label>Username (ใช้ตอน Login)</label><input id="u" autocomplete="off">
+<label>ชื่อที่แสดง</label><input id="n">
+<label>สิทธิ์</label><select id="r"><option value="viewer">viewer – ดูได้เฉพาะสถานะงาน</option><option value="admin">admin – เห็นข้อมูลการจ่ายเงินด้วย</option></select>
+<label>รหัสผ่าน (อย่างน้อย 8 ตัว)</label><input id="p" type="text" autocomplete="off">
+<button id="add">เพิ่มผู้ใช้ลงรายการ</button>
+<label style="margin-top:20px">ค่า USERS (copy ทั้งหมดไปวางใน Cloudflare)</label>
+<textarea id="out">[]</textarea>
+<button class="alt" id="cp">Copy ค่า USERS</button>
+<hr style="margin:28px 0">
+<label>SESSION_SECRET (สร้างครั้งเดียว แล้วใส่ใน Cloudflare)</label>
+<input id="sec" readonly><button class="alt" id="gen">สร้าง SESSION_SECRET ใหม่</button>
+<label>API_KEY (ใส่ทั้งใน Apps Script และ Cloudflare ให้ตรงกัน)</label>
+<input id="key" readonly><button class="alt" id="genk">สร้าง API_KEY ใหม่</button>
+<script>
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const rnd=n=>b64(crypto.getRandomValues(new Uint8Array(n))).replace(/[+/=]/g,"");
+async function hash(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+ return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:100000},k,256))}
+document.getElementById("add").onclick=async()=>{
+ const u=document.getElementById("u").value.trim(),n=document.getElementById("n").value.trim(),r=document.getElementById("r").value,p=document.getElementById("p").value;
+ if(!u||p.length<8){alert("ใส่ Username และรหัสผ่านอย่างน้อย 8 ตัว");return}
+ let list=[];try{list=JSON.parse(document.getElementById("out").value||"[]")}catch(e){}
+ const salt=b64(crypto.getRandomValues(new Uint8Array(16)));
+ list=list.filter(x=>x.u.toLowerCase()!==u.toLowerCase());list.push({u,name:n||u,role:r,salt,hash:await hash(p,salt)});
+ document.getElementById("out").value=JSON.stringify(list);["u","n","p"].forEach(i=>document.getElementById(i).value="")};
+document.getElementById("cp").onclick=()=>{navigator.clipboard.writeText(document.getElementById("out").value)};
+document.getElementById("gen").onclick=()=>{document.getElementById("sec").value=rnd(48)};
+document.getElementById("genk").onclick=()=>{document.getElementById("key").value=rnd(32)};
+</script></body></html>
