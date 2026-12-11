@@ -24,15 +24,15 @@ button,input,select{font:inherit;color:inherit}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* login */
-#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:#0f1e27}
-#login form{width:min(380px,100%);padding:28px}
-#login h1{margin:0 0 4px;font-size:28px;line-height:1.1}#login h1 b{color:var(--acc)}
-#login p{margin:0 0 18px;color:var(--mut);font-size:14px}
-#login label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-#login input{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px}
-#login .btn{width:100%;margin-top:18px;min-height:48px;font-size:16px}
-#lerr{color:var(--s-late);font-size:14px;min-height:22px;margin-top:8px}
+/* login + forced password */
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px;background:#0f1e27}
+.gate form{width:min(380px,100%);padding:28px}
+.gate h1{margin:0 0 4px;font-size:28px;line-height:1.1}.gate h1 b{color:var(--acc)}
+.gate p{margin:0 0 18px;color:var(--mut);font-size:14px}
+.gate label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.gate input{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+.gate .btn{width:100%;margin-top:18px;min-height:48px;font-size:16px}
+.err{color:var(--s-late);font-size:14px;min-height:22px;margin-top:8px}.ok{color:var(--s-passed)}
 
 /* header */
 header{background:#0f1e27;color:#eef4f6;padding:16px 0 0}
@@ -110,6 +110,16 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 .money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .money span{display:block;font-size:13px;color:var(--mut)}.money b{font-size:24px;white-space:nowrap}
 @media(max-width:760px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.f label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.f input,.f select,.utbl input,.utbl select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--card)}
+.f .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.f .btn{margin-top:14px}
+.utbl td{vertical-align:middle}.utbl .acts2{display:flex;gap:6px;flex-wrap:wrap}
+.utbl .btn{min-height:38px;padding:4px 10px;font-size:13px}
+.btn.dang{color:#b4235a;border-color:#f1c3cf}
+.tmp{background:#fff6e0;border:1px solid #f2d48a;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.tmp code{font-size:16px;font-weight:700;user-select:all}
+@media(max-width:600px){.f .grid{grid-template-columns:minmax(0,1fr)}}
 .ttools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .ttools input{flex:1 1 240px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
 .tbl th{cursor:pointer;position:sticky;top:0;background:var(--card)}
@@ -118,14 +128,26 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 </head>
 <body>
 
-<div id="login" class="hide">
+<div id="login" class="gate hide">
  <form class="card" id="lform" autocomplete="on">
   <h1>Survey Tracker <b>NEA R6</b></h1>
   <p>เข้าสู่ระบบเพื่อดูข้อมูลไซต์ Survey</p>
   <label for="lu">ชื่อผู้ใช้</label><input id="lu" name="username" autocomplete="username" required>
   <label for="lp">รหัสผ่าน</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
   <button class="btn pri" type="submit" id="lbtn">เข้าสู่ระบบ</button>
-  <div id="lerr" role="alert"></div>
+  <div id="lerr" class="err" role="alert"></div>
+ </form>
+</div>
+
+<div id="pwforce" class="gate hide">
+ <form class="card" id="fform">
+  <h1>ตั้งรหัสผ่านใหม่</h1>
+  <p>ต้องเปลี่ยนรหัสผ่านก่อนเริ่มใช้งาน (อย่างน้อย 8 ตัวอักษร)</p>
+  <label for="fcur">รหัสผ่านปัจจุบัน</label><input id="fcur" type="password" autocomplete="current-password" required>
+  <label for="fnew">รหัสผ่านใหม่</label><input id="fnew" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="fnew2">ยืนยันรหัสผ่านใหม่</label><input id="fnew2" type="password" autocomplete="new-password" minlength="8" required>
+  <button class="btn pri" type="submit" id="fbtn">บันทึกรหัสผ่านใหม่</button>
+  <div id="ferr" class="err" role="alert"></div>
  </form>
 </div>
 
@@ -140,7 +162,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
   </div>
   <div class="kpis" id="kpis"></div>
   <nav class="tabs" aria-label="มุมมอง">
-   <a class="tab" href="#map" data-v="map">แผนที่</a><a class="tab" href="#summary" data-v="summary">สรุป</a><a class="tab" href="#table" data-v="table">ตารางทั้งหมด</a>
+   <a class="tab" href="#map" data-v="map">แผนที่</a><a class="tab" href="#summary" data-v="summary">สรุป</a><a class="tab" href="#table" data-v="table">ตารางทั้งหมด</a><a class="tab" href="#settings" data-v="settings">ตั้งค่า</a>
   </nav>
  </div>
 </header>
@@ -184,6 +206,26 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
  <div class="ttools"><input id="tq" type="search" placeholder="ค้นหาในตาราง" aria-label="ค้นหาในตาราง"><span id="tcount" style="align-self:center;color:var(--mut);font-size:14px"></span></div>
  <div class="card tbl scroll"><table id="tbl"></table></div>
 </section>
+
+<section class="view" id="v-settings"><div class="sgrid">
+ <div class="card"><h3>บัญชีของฉัน</h3><div id="myinfo" style="font-size:15px"></div>
+  <form class="f" id="pwform"><label for="pcur">รหัสผ่านปัจจุบัน</label><input id="pcur" type="password" autocomplete="current-password" required>
+   <div class="grid"><div><label for="pnew">รหัสผ่านใหม่</label><input id="pnew" type="password" autocomplete="new-password" minlength="8" required></div>
+   <div><label for="pnew2">ยืนยันรหัสผ่านใหม่</label><input id="pnew2" type="password" autocomplete="new-password" minlength="8" required></div></div>
+   <button class="btn pri" type="submit">เปลี่ยนรหัสผ่าน</button><div id="pmsg" class="err" role="status"></div></form>
+ </div>
+ <div class="card hide" id="addCard"><h3>เพิ่มผู้ใช้ใหม่ <span class="badge" style="background:#0f1e27">Admin</span></h3>
+  <form class="f" id="addform"><div class="grid">
+   <div><label for="nu">ชื่อผู้ใช้ (ใช้ Login)</label><input id="nu" autocomplete="off" required pattern="[A-Za-z0-9._@-]{3,32}" title="a-z, 0-9, . _ - @ ยาว 3–32 ตัว"></div>
+   <div><label for="nn">ชื่อที่แสดง</label><input id="nn" autocomplete="off"></div>
+   <div><label for="nr">สิทธิ์</label><select id="nr"><option value="viewer">ทีมงาน – ดูสถานะงาน</option><option value="admin">Admin – เห็นการเงิน + จัดการบัญชี</option></select></div>
+   <div><label for="np">รหัสผ่านชั่วคราว</label><input id="np" autocomplete="off" minlength="8" required></div></div>
+   <button class="btn pri" type="submit">เพิ่มผู้ใช้</button><div id="amsg" role="status"></div></form>
+ </div>
+ <div class="card wide2 hide" id="umCard"><h3>จัดการบัญชีผู้ใช้ <span class="badge" style="background:#0f1e27">Admin</span></h3>
+  <div class="scroll"><table class="utbl" id="utbl"></table></div><div id="umsg" role="status"></div>
+ </div>
+</div></section>
 </main>
 </div>
 
@@ -201,21 +243,29 @@ const num=s=>{const n=parseFloat(String(s||"").replace(/,/g,""));return isFinite
 const fmt=n=>n.toLocaleString("th-TH",{maximumFractionDigits:0});
 const TH=["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."],dd=d=>`${d.getDate()}/${d.getMonth()+1}`;
 const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let S=[],ROLE="viewer",sel=null,hidden=new Set(),sortK="site",sortD=1,map=null,markers=new Map(),timer=null;
+let ME=null,S=[],ROLE="viewer",sel=null,hidden=new Set(),sortK="site",sortD=1,map=null,markers=new Map(),timer=null;
 const isAdmin=()=>ROLE==="admin";
 
 /* ---------- auth ---------- */
-async function api(path,opt){const r=await fetch(path,{credentials:"same-origin",...opt});if(r.status===401){showLogin();throw new Error("auth")}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j}
-function showLogin(){clearInterval(timer);$("#app").classList.add("hide");$("#login").classList.remove("hide");$("#lu").focus()}
+async function api(path,opt){const r=await fetch(path,{credentials:"same-origin",...opt});if(r.status===401){showLogin();throw new Error("auth")}const j=await r.json().catch(()=>({}));if(r.status===403&&j.mustChange){showForce();throw new Error("auth")}if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j}
+const post=(path,body)=>api(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+function gate(id){["#login","#pwforce","#app"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+function showLogin(){clearInterval(timer);gate("#login");$("#lu").focus()}
+function showForce(cur){clearInterval(timer);gate("#pwforce");$("#fcur").value=cur||"";$("#ferr").textContent="";(cur?$("#fnew"):$("#fcur")).focus()}
+$("#fform").addEventListener("submit",async e=>{e.preventDefault();const n=$("#fnew").value;$("#ferr").textContent="";
+ if(n!==$("#fnew2").value){$("#ferr").textContent="รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน";return}
+ $("#fbtn").disabled=true;try{ME=await post("/api/password",{current:$("#fcur").value,password:n});["#fcur","#fnew","#fnew2"].forEach(i=>$(i).value="");start()}
+ catch(err){if(err.message!=="auth")$("#ferr").textContent=err.message}finally{$("#fbtn").disabled=false}});
 $("#lform").addEventListener("submit",async e=>{e.preventDefault();$("#lerr").textContent="";$("#lbtn").disabled=true;$("#lbtn").textContent="กำลังเข้าสู่ระบบ…";
  try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("#lu").value,password:$("#lp").value})});const j=await r.json().catch(()=>({}));
-  if(!r.ok){$("#lerr").textContent=j.error||"เข้าสู่ระบบไม่สำเร็จ";return}$("#lp").value="";start()}
+  if(!r.ok){$("#lerr").textContent=j.error||(r.status===404||r.status===405?"ไม่พบระบบ Login บนเซิร์ฟเวอร์ (HTTP "+r.status+") – โฟลเดอร์ functions ยังไม่ถูก Deploy":"เข้าสู่ระบบไม่สำเร็จ (HTTP "+r.status+")");return}
+  const pw=$("#lp").value;$("#lp").value="";ME=j;if(j.mustChange)showForce(pw);else start()}
  catch(err){$("#lerr").textContent="เชื่อมต่อเซิร์ฟเวอร์ไม่ได้"}finally{$("#lbtn").disabled=false;$("#lbtn").textContent="เข้าสู่ระบบ"}});
-$("#logout").onclick=async()=>{try{await fetch("/api/logout",{method:"POST"})}catch(e){}S=[];showLogin()};
+$("#logout").onclick=async()=>{try{await fetch("/api/logout",{method:"POST"})}catch(e){}S=[];ME=null;UL=[];showLogin()};
 
-async function start(){$("#login").classList.add("hide");$("#app").classList.remove("hide");initMap();route();await refresh();clearInterval(timer);timer=setInterval(refresh,120000)}
+async function start(){gate("#app");renderMe();initMap();route();await refresh();clearInterval(timer);timer=setInterval(refresh,120000)}
 async function refresh(){const lt=$("#liveTxt");lt.textContent="กำลังโหลดข้อมูล…";
- try{const j=await api("/api/data");ROLE=j.role;$("#uname").textContent=j.name+(isAdmin()?" · Admin":"");load(j.sites);
+ try{const j=await api("/api/data");ROLE=j.role;if(ME)ME.role=j.role;renderMe();$("#uname").textContent=j.name+(isAdmin()?" · Admin":"");load(j.sites);
   const d=j.at?new Date(j.at):new Date();$("#live").className="live";lt.textContent=`ข้อมูลจาก Google Sheet · ${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
  catch(e){if(e.message!=="auth"){$("#live").className="live err";lt.textContent="โหลดข้อมูลไม่สำเร็จ: "+e.message}}}
 $("#refresh").onclick=refresh;
@@ -318,14 +368,44 @@ function renderTable(){const TC=cols(),q=$("#tq").value.trim().toLowerCase();if(
 $("#tbl").addEventListener("click",e=>{const th=e.target.closest("th");if(th){const k=th.dataset.k;sortD=k===sortK?-sortD:1;sortK=k;renderTable()}});
 $("#tq").addEventListener("input",renderTable);
 
+/* ---------- settings ---------- */
+const genPw=()=>{const a="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>a[x%a.length]).join("")};
+function renderMe(){if(!ME)return;const adm=ME.role==="admin";
+ $("#myinfo").innerHTML=`ชื่อผู้ใช้ <b>${esc(ME.u)}</b> · ${esc(ME.name||ME.u)} · ${adm?'<span class="badge" style="background:#0f1e27">Admin</span>':'ทีมงาน'}`;
+ $("#uname").textContent=(ME.name||ME.u)+(adm?" · Admin":"");
+ ["#addCard","#umCard"].forEach(x=>$(x).classList.toggle("hide",!adm));if(adm&&!$("#np").value)$("#np").value=genPw()}
+$("#pwform").addEventListener("submit",async e=>{e.preventDefault();const m=$("#pmsg");m.className="err";m.textContent="";
+ if($("#pnew").value!==$("#pnew2").value){m.textContent="รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน";return}
+ try{ME=await post("/api/password",{current:$("#pcur").value,password:$("#pnew").value});["#pcur","#pnew","#pnew2"].forEach(i=>$(i).value="");m.className="err ok";m.textContent="เปลี่ยนรหัสผ่านเรียบร้อย ✓";renderMe()}catch(err){if(err.message!=="auth")m.textContent=err.message}});
+let UL=[],MEU="";
+async function loadUsers(){if(!ME||ME.role!=="admin")return;try{const j=await api("/api/users");UL=j.users;MEU=j.me;renderUsers()}catch(e){if(e.message!=="auth")$("#umsg").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+function renderUsers(){$("#utbl").innerHTML=`<thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อที่แสดง</th><th>สิทธิ์</th><th>สถานะ</th><th></th></tr></thead><tbody>${UL.map(u=>`<tr data-u="${esc(u.u)}">
+ <td><b>${esc(u.u)}</b>${u.u===MEU?' <small style="color:var(--mut)">(คุณ)</small>':""}</td>
+ <td><input data-f="name" value="${esc(u.name)}" aria-label="ชื่อที่แสดง"></td>
+ <td><select data-f="role" aria-label="สิทธิ์"><option value="viewer"${u.role==="viewer"?" selected":""}>ทีมงาน</option><option value="admin"${u.role==="admin"?" selected":""}>Admin</option></select></td>
+ <td style="white-space:nowrap">${u.mustChange?'<span class="badge" style="background:var(--s-surveyed)">รอเปลี่ยนรหัส</span>':'<span class="badge" style="background:var(--s-passed)">ใช้งานได้</span>'}</td>
+ <td><div class="acts2"><button type="button" class="btn" data-a="update">บันทึก</button>${u.u===MEU?"":`<button type="button" class="btn" data-a="reset">รีเซ็ตรหัส</button><button type="button" class="btn dang" data-a="delete">ลบ</button>`}</div></td></tr>`).join("")}</tbody>`}
+$("#utbl").addEventListener("click",async e=>{const b=e.target.closest("button[data-a]");if(!b)return;const tr=b.closest("tr"),u=tr.dataset.u,a=b.dataset.a,m=$("#umsg");m.innerHTML="";
+ if(a==="delete"&&b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="ยืนยันลบ?";setTimeout(()=>{b.dataset.sure="";b.textContent="ลบ"},4000);return}
+ const body={action:a,u};let tmp="";
+ if(a==="update"){body.name=tr.querySelector('[data-f=name]').value;body.role=tr.querySelector('[data-f=role]').value}
+ if(a==="reset"){tmp=genPw();body.password=tmp}
+ b.disabled=true;try{const j=await post("/api/users",body);UL=j.users;MEU=j.me;renderUsers();
+  m.innerHTML=a==="reset"?`<div class="tmp">รหัสผ่านชั่วคราวของ <b>${esc(u)}</b>: <code>${esc(tmp)}</code><br>ส่งให้ผู้ใช้ ระบบจะบังคับเปลี่ยนรหัสตอน Login ครั้งถัดไป</div>`:`<div class="err ok">${a==="delete"?"ลบ "+esc(u)+" แล้ว":"บันทึก "+esc(u)+" แล้ว"} ✓</div>`}
+ catch(err){if(err.message!=="auth")m.innerHTML=`<div class="err">${esc(err.message)}</div>`;b.disabled=false}});
+$("#addform").addEventListener("submit",async e=>{e.preventDefault();const m=$("#amsg"),u=$("#nu").value.trim(),pw=$("#np").value;m.innerHTML="";
+ try{const j=await post("/api/users",{action:"add",u,name:$("#nn").value,role:$("#nr").value,password:pw});UL=j.users;MEU=j.me;renderUsers();
+  m.innerHTML=`<div class="tmp">เพิ่ม <b>${esc(u)}</b> แล้ว · รหัสผ่านชั่วคราว: <code>${esc(pw)}</code><br>ส่งให้ผู้ใช้ ระบบจะบังคับเปลี่ยนรหัสตอน Login ครั้งแรก</div>`;
+  $("#nu").value="";$("#nn").value="";$("#nr").value="viewer";$("#np").value=genPw()}catch(err){if(err.message!=="auth")m.innerHTML=`<div class="err">${esc(err.message)}</div>`}});
+
 /* ---------- routing ---------- */
-function route(){const v=["map","summary","table"].includes(location.hash.slice(1))?location.hash.slice(1):"map";
+function route(){const v=["map","summary","table","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"map";if(v==="settings")loadUsers();
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.v===v?"page":"false"));
  if(v==="map"&&map)setTimeout(()=>map.invalidateSize(),30)}
 addEventListener("hashchange",route);
 
 /* ---------- boot ---------- */
-fetch("/api/me",{credentials:"same-origin"}).then(r=>r.ok?start():showLogin()).catch(showLogin);
+fetch("/api/me",{credentials:"same-origin"}).then(async r=>{if(!r.ok)return showLogin();ME=await r.json();ROLE=ME.role;ME.mustChange?showForce():start()}).catch(showLogin);
 }
 </script>
 </body>
