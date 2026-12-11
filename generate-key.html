@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สร้าง API_KEY</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#0f1e27}
+input{font:16px ui-monospace,monospace;padding:10px;width:100%;border:1px solid #cbd5da;border-radius:8px}
+button{font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:0;background:#ff6a13;color:#fff;margin-top:10px;cursor:pointer}</style></head><body>
+<h1>สร้าง API_KEY</h1>
+<p>ใช้ค่าเดียวกันใน 2 ที่: Apps Script (Script Property <b>API_KEY</b>) และ Cloudflare (ตัวแปร <b>APPS_SCRIPT_KEY</b>) หน้านี้ทำงานในเครื่องคุณเท่านั้น</p>
+<input id="k" readonly><button id="g">สร้างใหม่</button> <button id="c">Copy</button>
+<script>const g=()=>{const a=crypto.getRandomValues(new Uint8Array(32));document.getElementById("k").value=btoa(String.fromCharCode(...a)).replace(/[+/=]/g,"")};g();
+document.getElementById("g").onclick=g;document.getElementById("c").onclick=()=>navigator.clipboard.writeText(document.getElementById("k").value)</script>
+</body></html>

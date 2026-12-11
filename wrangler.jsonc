@@ -1,0 +1,13 @@
+{
+  // ชื่อต้องตรงกับชื่อ Worker ใน Cloudflare
+  "name": "survey-ftc-dashboard",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-07-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "kv_namespaces": [
+    // ใส่ ID ของ KV ที่สร้างไว้ (Storage & Databases > KV > survey-tracker-users > copy ID)
+    { "binding": "USERS_KV", "id": "PASTE_KV_NAMESPACE_ID_HERE" }
+  ],
+  // เก็บตัวแปรที่ตั้งไว้ใน Dashboard ไว้ ไม่ให้หายตอน deploy
+  "keep_vars": true
+}

@@ -1,4 +1,4 @@
-import { session, json } from "../../lib/auth.js";
+import { session, json, publicUser } from "../../lib/auth.js";
 
 // Sheet header -> field name. Matching ignores case and extra spaces.
 const FIELDS = {
@@ -32,8 +32,10 @@ async function sheet(env, ctx) {
 
 export async function onRequestGet(ctx) {
   const { request, env } = ctx;
-  const s = await session(request, env);
-  if (!s) return json({ error: "not signed in" }, 401);
+  const ss = await session(request, env);
+  if (!ss) return json({ error: "not signed in" }, 401);
+  const s = publicUser(ss.user);
+  if (s.mustChange) return json({ error: "must change password", mustChange: true }, 403);
   let data;
   try { data = await sheet(env, ctx); } catch (e) { return json({ error: String(e.message || e) }, 502); }
   const values = data.values || [];
