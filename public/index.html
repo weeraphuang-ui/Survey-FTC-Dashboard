@@ -177,7 +177,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 <section class="view" id="v-map">
  <div class="filters">
   <input id="q" type="search" placeholder="ค้นหารหัสไซต์ หรือ DU Name เช่น UBR7140" autocomplete="off" aria-label="ค้นหาไซต์">
-  <select id="fLot" aria-label="Lot"></select><select id="fTeam" aria-label="ทีม"></select><select id="fAdm" aria-label="Admin"></select>
+  <select id="fLot" aria-label="Lot"></select><select id="fTeam" aria-label="ทีม"></select><select id="fAdm" aria-label="Admin"></select><select id="fSt" aria-label="สถานะ"></select>
  </div>
  <div class="legend" id="legend"></div>
  <div class="mapgrid">
@@ -210,7 +210,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 </div></section>
 
 <section class="view" id="v-table">
- <div class="ttools"><input id="tq" type="search" placeholder="ค้นหาในตาราง" aria-label="ค้นหาในตาราง"><span id="tcount" style="align-self:center;color:var(--mut);font-size:14px"></span></div>
+ <div class="ttools"><input id="tq" type="search" placeholder="ค้นหาในตาราง" aria-label="ค้นหาในตาราง"><select id="tSt" aria-label="สถานะ" style="min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px"></select><span id="tcount" style="align-self:center;color:var(--mut);font-size:14px"></span></div>
  <div class="card tbl scroll"><table id="tbl"></table></div>
 </section>
 
@@ -282,11 +282,16 @@ function load(rows){S=rows.map(o=>{o.site=o.site||String(o.du||"").slice(0,7);o.
  const rep=String(o.rep||"").toLowerCase(),plan=pd(o.plan);
  o.st=o.p2d?"paid":rep==="pass"?"passed":rep==="fail"?"fail":o.asub?"submitted":o.asv?"surveyed":plan?(plan<today?"late":"planned"):"none";return o});render()}
 const uniq=k=>[...new Set(S.map(s=>s[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"th"));
-function filtered(){const q=$("#q").value.trim().toLowerCase(),L=$("#fLot").value,T=$("#fTeam").value,A=$("#fAdm").value;
- return S.filter(s=>(!q||(s.site+" "+s.du).toLowerCase().includes(q))&&(!L||s.lot===L)&&(!T||s.team===T)&&(!A||s.adm===A)&&!hidden.has(s.st))}
+function filtered(){const q=$("#q").value.trim().toLowerCase(),L=$("#fLot").value,T=$("#fTeam").value,A=$("#fAdm").value,K=$("#fSt").value;
+ return S.filter(s=>(!q||(s.site+" "+s.du).toLowerCase().includes(q))&&(!L||s.lot===L)&&(!T||s.team===T)&&(!A||s.adm===A)&&stOk(s,K)&&!hidden.has(s.st))}
+const STG={todo:["— ยังไม่ Survey (รอ + เลยแผน + ไม่มีแผน)",s=>["none","planned","late"].includes(s.st)],done:["— Survey แล้วทั้งหมด",s=>ORDER.indexOf(s.st)>=3],noreport:["— Survey แล้ว แต่ยังไม่ส่ง Report",s=>s.st==="surveyed"]};
+function stOk(s,K){return !K||(STG[K]?STG[K][1](s):s.st===K)}
+function stOpts(id){const e=$(id),cur=e.value,present=ORDER.filter(k=>S.some(s=>s.st===k));
+ e.innerHTML=`<option value="">สถานะ: ทั้งหมด</option>`+present.map(k=>`<option value="${k}">${ST[k][0]} (${S.filter(s=>s.st===k).length})</option>`).join("")+Object.entries(STG).map(([k,[l,f]])=>`<option value="${k}">${l} (${S.filter(f).length})</option>`).join("");
+ if([...e.options].some(o=>o.value===cur))e.value=cur}
 function opts(id,label,vals){const e=$(id),cur=e.value;e.innerHTML=`<option value="">${label}: ทั้งหมด</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");if(vals.includes(cur))e.value=cur}
 function render(){
- opts("#fLot","Lot",uniq("lot"));opts("#fTeam","ทีม",uniq("team"));opts("#fAdm","Admin",uniq("adm"));
+ opts("#fLot","Lot",uniq("lot"));opts("#fTeam","ทีม",uniq("team"));opts("#fAdm","Admin",uniq("adm"));stOpts("#fSt");stOpts("#tSt");
  const c=f=>S.filter(f).length,done=s=>ORDER.indexOf(s.st)>=3,sub=s=>["submitted","fail","passed","paid"].includes(s.st);
  const k=[["ไซต์ทั้งหมด",S.length],["Survey แล้ว",c(done),"/"+S.length],["ส่ง Report แล้ว",c(sub)],["Report ผ่าน",c(s=>s.st==="passed"||s.st==="paid")],["เลยแผน Survey",c(s=>s.st==="late"),"",1]];
  if(isAdmin())k.push(["จ่ายแล้ว (บาท)",fmt(S.reduce((a,s)=>a+num(s.paid),0)),"ค้าง "+fmt(S.reduce((a,s)=>a+num(s.out),0))]);
@@ -343,7 +348,7 @@ function showDetail(site,zoom){const s=S.find(x=>x.site===site);if(!s)return;sel
 }
 $("#list").addEventListener("click",e=>{const b=e.target.closest(".row");if(b)showDetail(b.dataset.s,true)});
 $("#legend").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;hidden.has(k)?hidden.delete(k):hidden.add(k);render()});
-["#q","#fLot","#fTeam","#fAdm"].forEach(id=>$(id).addEventListener("input",()=>{drawMarkers();renderList();hilite()}));
+["#q","#fLot","#fTeam","#fAdm","#fSt"].forEach(id=>$(id).addEventListener("input",()=>{drawMarkers();renderList();hilite()}));
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){const F=filtered();if(F.length===1)showDetail(F[0].site,true);else fitAll()}});
 
 /* ---------- summary ---------- */
@@ -369,11 +374,11 @@ function cols(){const c=[["site","ไซต์"],["du","DU Name"],["lot","Lot"],
  if(isAdmin())c.push(["paid","จ่ายแล้ว","n"],["out","ค้างจ่าย","n"]);return c}
 function renderTable(){const TC=cols(),q=$("#tq").value.trim().toLowerCase();if(!TC.find(x=>x[0]===sortK))sortK="site";
  const val=(s,[k,,t])=>t==="d"?(pd(s[k])||0):t==="n"?num(s[k]):k==="st"?ORDER.indexOf(s.st):String(s[k]||"");
- const c=TC.find(x=>x[0]===sortK);const R=S.filter(s=>!q||[s.site,s.du,s.lot,s.team,s.adm,s.plan,s.asv,s.psub,s.asub,ST[s.st][0]].join(" ").toLowerCase().includes(q)).sort((a,b)=>{const x=val(a,c),y=val(b,c);return (x>y?1:x<y?-1:0)*sortD});
+ const c=TC.find(x=>x[0]===sortK),K=$("#tSt").value;const R=S.filter(s=>stOk(s,K)).filter(s=>!q||[s.site,s.du,s.lot,s.team,s.adm,s.plan,s.asv,s.psub,s.asub,ST[s.st][0]].join(" ").toLowerCase().includes(q)).sort((a,b)=>{const x=val(a,c),y=val(b,c);return (x>y?1:x<y?-1:0)*sortD});
  $("#tcount").textContent=`${R.length} จาก ${S.length} ไซต์`;
  $("#tbl").innerHTML=`<thead><tr>${TC.map(([k,l,t])=>`<th class="${t==="n"?"num":""}" data-k="${k}">${l}${k===sortK?(sortD>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>${R.map(s=>`<tr class="click" data-go="${esc(s.site)}">${TC.map(([k,,t])=>k==="st"?`<td>${badge(s.st)}</td>`:`<td class="${t==="n"?"num":""}" style="white-space:nowrap">${esc(s[k]||"–")}</td>`).join("")}</tr>`).join("")}</tbody>`}
 $("#tbl").addEventListener("click",e=>{const th=e.target.closest("th");if(th){const k=th.dataset.k;sortD=k===sortK?-sortD:1;sortK=k;renderTable()}});
-$("#tq").addEventListener("input",renderTable);
+$("#tq").addEventListener("input",renderTable);$("#tSt").addEventListener("change",renderTable);
 
 /* ---------- settings ---------- */
 const genPw=()=>{const a="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>a[x%a.length]).join("")};
