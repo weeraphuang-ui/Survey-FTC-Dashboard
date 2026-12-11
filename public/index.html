@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Survey Tracker NEA R6</title>
+<title>Survey Tracker K.Mac</title>
 <meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f1e27">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Survey K.Mac">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -130,7 +137,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 
 <div id="login" class="gate hide">
  <form class="card" id="lform" autocomplete="on">
-  <h1>Survey Tracker <b>NEA R6</b></h1>
+  <h1>Survey Tracker <b>K.Mac</b></h1>
   <p>เข้าสู่ระบบเพื่อดูข้อมูลไซต์ Survey</p>
   <label for="lu">ชื่อผู้ใช้</label><input id="lu" name="username" autocomplete="username" required>
   <label for="lp">รหัสผ่าน</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
@@ -155,9 +162,9 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 <header>
  <div class="wrap">
   <div class="top">
-   <h1>Survey Tracker <b>UPG1500</b> NEA R6</h1>
+   <h1>Survey Tracker <b>K.Mac</b></h1>
    <div class="who"><span class="live" id="live"><i></i><span id="liveTxt">กำลังโหลด…</span></span>
-    <button class="btn" id="refresh" type="button">↻ รีเฟรช</button>
+    <button class="btn hide" id="install" type="button">⤓ ติดตั้งแอป</button><button class="btn" id="refresh" type="button">↻ รีเฟรช</button>
     <span id="uname"></span><button class="btn" id="logout" type="button">ออกจากระบบ</button></div>
   </div>
   <div class="kpis" id="kpis"></div>
@@ -403,6 +410,13 @@ function route(){const v=["map","summary","table","settings"].includes(location.
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.v===v?"page":"false"));
  if(v==="map"&&map)setTimeout(()=>map.invalidateSize(),30)}
 addEventListener("hashchange",route);
+
+/* ---------- install as app (PWA) ---------- */
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+let installEvt=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("#install").classList.remove("hide")});
+$("#install").onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;$("#install").classList.add("hide")};
+addEventListener("appinstalled",()=>$("#install").classList.add("hide"));
 
 /* ---------- boot ---------- */
 fetch("/api/me",{credentials:"same-origin"}).then(async r=>{if(!r.ok)return showLogin();ME=await r.json();ROLE=ME.role;ME.mustChange?showForce():start()}).catch(showLogin);
