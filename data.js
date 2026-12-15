@@ -6,17 +6,19 @@ const FIELDS = {
   rec: ["Date recive", "Date receive"], team: ["Team"], plan: ["Plan Date"], rem: ["Remark"],
   rep: ["Report Status"], adm: ["Admin Name"], psub: ["Plan Submit Report"],
   asv: ["Actual Survey Date"], asub: ["Actual Submit Report"],
+  hst: ["Huawei Status"], sdet: ["Status Detail"], supd: ["Status Update"], resub: ["Resubmit Report Date"],
   // payment fields: sent to admin accounts only
   price: ["Price (THB)"], p1: ["1st Pay 70% (THB)"], p1d: ["1st Pay Date"], p2: ["2nd Pay 30% (THB)"],
   p2d: ["2nd Pay Date"], paid: ["Paid Total (THB)"], out: ["Outstanding (THB)"],
+  wht1: ["WHT 3% 1st (THB)"], net1: ["Net 1st Pay (THB)"], wht2: ["WHT 3% 2nd (THB)"], net2: ["Net 2nd Pay (THB)"],
 };
-const MONEY = ["price", "p1", "p1d", "p2", "p2d", "paid", "out"];
+const MONEY = ["price", "p1", "p1d", "p2", "p2d", "paid", "out", "wht1", "net1", "wht2", "net2"];
 const norm = (s) => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
 
 async function sheet(env, ctx) {
   if (!env.APPS_SCRIPT_URL || !env.APPS_SCRIPT_KEY) throw new Error("APPS_SCRIPT_URL / APPS_SCRIPT_KEY not set");
   const url = env.APPS_SCRIPT_URL + (env.APPS_SCRIPT_URL.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(env.APPS_SCRIPT_KEY);
-  const cacheKey = new Request("https://cache.internal/sheet-v1");
+  const cacheKey = new Request("https://cache.internal/sheet-v2");
   const cache = caches.default;
   const hit = await cache.match(cacheKey);
   if (hit) return hit.json();
