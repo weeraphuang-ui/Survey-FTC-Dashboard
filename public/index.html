@@ -77,7 +77,12 @@ header h1 b{color:var(--acc)}
 .seg button{border:0;background:none;padding:8px 12px;min-height:40px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:#0f1e27;color:#fff}
 .mapbar select{min-height:40px;border:0;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;box-shadow:0 1px 4px #0003;background:#fff}
-.lbl{background:#fff;border:0;border-radius:6px;padding:1px 6px;font:600 12px "IBM Plex Sans Thai",sans-serif;color:#0f1e27;box-shadow:0 1px 3px #0004}
+.pin{background:none;border:0}.pw{position:relative;width:30px;height:40px;transform-origin:50% 100%;transition:transform .12s;cursor:pointer}
+.pw svg{display:block;filter:drop-shadow(0 1px 1.5px #0007)}.pin.sel .pw{transform:scale(1.3)}.pin.sel path{stroke:#ff6a13;stroke-width:2.5}
+.pl{position:absolute;left:28px;top:6px;white-space:nowrap;font:700 13px/1 "IBM Plex Sans Thai",sans-serif;color:#1d2a31;pointer-events:none;
+ text-shadow:-1.5px -1.5px 0 #fff,1.5px -1.5px 0 #fff,-1.5px 1.5px 0 #fff,1.5px 1.5px 0 #fff,0 0 4px #fff}
+#map.sat .pl{color:#fff;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 0 4px #000}
+.pl.hid{display:none}.pl.lft{left:auto;right:28px}.pin.sel .pl{display:block;font-size:14px}
 .lbl::before{display:none}
 .leaflet-container{font-family:inherit}
 .side{display:flex;flex-direction:column;gap:12px;height:calc(100vh - 370px);min-height:460px}
@@ -166,6 +171,9 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 .fg{margin-bottom:14px}.fg h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14px}.fg h4 span{margin-left:auto;color:var(--mut);font-weight:600}
 .fi{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 4px;cursor:pointer;font-size:14px}
 .fi:hover{background:#fff1e8}.fi span{color:var(--mut);overflow-wrap:anywhere}.sub{font-size:13px;color:var(--mut)}
+.admrow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:start;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}.admrow:first-of-type{border-top:0}
+.teamh{margin-top:10px;padding:4px 10px;border-radius:8px;background:#0f1e27;color:#fff;font-weight:700;font-size:13px;display:inline-block}.teamh small{color:#ffb07a;font-weight:600;margin-left:4px}
+.admn{font-weight:700;font-size:14px;padding-top:7px;white-space:nowrap}.admn small{color:var(--mut);font-weight:500;margin-left:2px}
 .chip .dot{width:8px;height:8px;vertical-align:1px}
 @media(max-width:600px){.lotrow{grid-template-columns:minmax(0,1fr)}.lotrow .n{text-align:left}}
 /* map fullscreen (Google Maps style) */
@@ -180,12 +188,14 @@ body.fsopen{overflow:hidden}
 .mapwrap.fs .fstop{display:flex;position:absolute;top:10px;left:10px;right:62px;z-index:700;gap:8px;flex-wrap:wrap;align-items:flex-start}
 .fstop .sbox{flex:1 1 260px;max-width:440px;position:relative}
 .fstop input{width:100%;min-height:48px;border:0;border-radius:24px;padding:8px 18px 8px 46px;box-shadow:0 2px 8px #0004;font-size:16px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%235b6b75' stroke-width='2.4'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='m13 13 5 5'/%3E%3C/svg%3E") no-repeat 16px center}
-.fstop select{min-height:48px;border:0;border-radius:24px;padding:6px 14px;box-shadow:0 2px 8px #0004;background:#fff;font-size:14px;font-weight:600;max-width:260px}
+.fstop select{min-height:44px;border:0;border-radius:24px;padding:6px 14px;box-shadow:0 2px 8px #0004;background:#fff;font-size:14px;font-weight:600;max-width:260px}
+.fchips{display:flex;gap:8px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px}.fchips::-webkit-scrollbar{display:none}.fchips select{flex:none;width:auto;max-width:150px;text-overflow:ellipsis}.fchips select.on{background:#0f1e27;color:#fff}
+.freset{flex:none;border:0;border-radius:24px;padding:6px 14px;min-height:40px;background:#ff6a13;color:#fff;font-weight:700;font-size:13px;box-shadow:0 2px 8px #0004;cursor:pointer;white-space:nowrap}
 .fstop .btn{min-height:48px;border:0;border-radius:24px;box-shadow:0 2px 8px #0004}
 .sres{position:absolute;top:54px;left:0;right:0;background:#fff;border-radius:14px;box-shadow:0 6px 20px #0004;max-height:50vh;overflow:auto;padding:4px}
 .mapwrap.fs .fsd.on{display:block;position:absolute;z-index:650;background:#fff;border-radius:16px;box-shadow:0 6px 24px #0005;left:10px;top:70px;width:390px;max-height:calc(100% - 160px);overflow:auto}
 .fsdx{position:sticky;top:6px;float:right;margin:6px 6px 0 0;width:36px;height:36px;border-radius:50%;border:0;background:#eef2f4;font-size:16px;cursor:pointer;z-index:2}
-@media(max-width:700px){.mapwrap.fs .fsd.on{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58%;border-radius:18px 18px 0 0}.fstop select{max-width:none;flex:1 1 0}.fstop .sbox{flex-basis:100%}.fstop .fl{display:none}.fstop .btn{min-width:48px}.mapwrap.fs .fstop{right:56px}}
+@media(max-width:700px){.mapwrap.fs .fsd.on{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58%;border-radius:18px 18px 0 0}.fstop select{font-size:13px;padding:6px 10px;min-height:40px}.fstop .sbox{flex-basis:100%}#fsClose{display:none}.mapwrap.fs .fstop{right:56px}}
 .tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:#fff1e8}
 </style>
 </head>
@@ -233,7 +243,7 @@ body.fsopen{overflow:hidden}
 <section class="view" id="v-map">
  <div class="filters">
   <input id="q" type="search" placeholder="ค้นหารหัสไซต์ หรือ DU Name เช่น UBR7140" autocomplete="off" aria-label="ค้นหาไซต์">
-  <select id="fLot" aria-label="Lot"></select><select id="fTeam" aria-label="ทีม"></select><select id="fAdm" aria-label="Admin"></select><select id="fSt" aria-label="สถานะ"></select>
+  <select id="fLot" aria-label="Lot"></select><select id="fTeam" aria-label="ทีม"></select><select id="fAdm" aria-label="Admin"></select><select id="fSt" aria-label="สถานะ"></select><select id="fDay" aria-label="แผน Survey"></select><select id="fAct" aria-label="Survey จริง"></select>
  </div>
  <div class="legend" id="legend"></div>
  <div class="mapgrid">
@@ -250,7 +260,7 @@ body.fsopen{overflow:hidden}
    </div>
    <div class="fstop">
     <div class="sbox"><input id="fq" type="search" placeholder="ค้นหาไซต์ เช่น UBR7140" autocomplete="off" aria-label="ค้นหาไซต์"><div class="sres hide" id="fres"></div></div>
-    <select id="fsSt" aria-label="สถานะ"></select>
+    <div class="fchips"><select id="fsTeam" aria-label="ทีม"></select><select id="fsDay" aria-label="แผน Survey"></select><select id="fsAdm" aria-label="Admin"></select><select id="fsSt" aria-label="สถานะ"></select><select id="fsAct" aria-label="Survey จริง"></select><button type="button" id="fsReset" class="freset hide">✕ ล้างตัวกรอง</button></div>
     <button class="btn" id="fsClose" type="button" aria-label="ออกจากเต็มจอ">✕<span class="fl"> ออกจากเต็มจอ</span></button>
    </div>
    <div class="fsd" id="fsd"></div>
@@ -384,8 +394,21 @@ function status(o){
  return plan&&plan<today?"late":"planned"}
 function load(rows){S=rows.map(o=>{o.site=o.site||String(o.du||"").slice(0,7);o.la=parseFloat(o.lat);o.lo=parseFloat(o.lon);o.geo=isFinite(o.la)&&isFinite(o.lo)&&o.la!==0;o.st=status(o);return o});render()}
 const uniq=k=>[...new Set(S.map(s=>s[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"th"));
-function filtered(){const q=$("#q").value.trim().toLowerCase(),L=$("#fLot").value,T=$("#fTeam").value,A=$("#fAdm").value,K=$("#fSt").value;
- return S.filter(s=>(!q||(s.site+" "+s.du).toLowerCase().includes(q))&&(!L||s.lot===L)&&(!T||s.team===T)&&(!A||s.adm===A)&&stOk(s,K)&&!hidden.has(s.st))}
+/* ตัวกรองวันที่ 2 แบบ: แผน Survey (Plan Date) และ Survey จริง (Actual Survey Date) */
+const addD=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return +d};
+const DF={
+ plan:{get:s=>pd(s.plan),label:"แผน Survey",quick:[["today","แผนวันนี้",t=>t===+today],["tmr","แผนพรุ่งนี้",t=>t===addD(1)],["next7","แผน 7 วันข้างหน้า",t=>t>=+today&&t<=addD(6)]],
+  extra:[["late","เลยแผน (ยังไม่เข้า)",s=>!s.asv&&pd(s.plan)&&+pd(s.plan)<+today],["noplan","ยังไม่มีแผน",s=>!pd(s.plan)]]},
+ act:{get:s=>pd(s.asv),label:"Survey จริง",quick:[["today","เข้าวันนี้",t=>t===+today],["yday","เข้าเมื่อวาน",t=>t===addD(-1)],["last7","เข้า 7 วันที่ผ่านมา",t=>t<=+today&&t>=addD(-6)]],
+  extra:[["done","Survey แล้วทั้งหมด",s=>!!pd(s.asv)],["notyet","ยังไม่ได้ Survey",s=>!pd(s.asv)]]}};
+function dOk(k,s,D){if(!D)return true;const f=DF[k],x=f.extra.find(e=>e[0]===D);if(x)return x[2](s);const d=f.get(s);if(!d)return false;const t=+d,q=f.quick.find(e=>e[0]===D);return q?q[2](t):String(t)===D}
+function dOpts(id,k){const e=$(id),cur=e.value,f=DF[k],c=new Map();S.forEach(s=>{const d=f.get(s);if(d)c.set(+d,(c.get(+d)||0)+1)});
+ const n=D=>S.filter(s=>dOk(k,s,D)).length;
+ e.innerHTML=`<option value="">${f.label}: ทั้งหมด</option>`+f.quick.concat(f.extra).map(([v,l])=>`<option value="${v}">${l} (${n(v)})</option>`).join("")+
+ `<optgroup label="เลือกรายวัน">`+[...c].sort((a,b)=>a[0]-b[0]).map(([t,m])=>{const d=new Date(t);return `<option value="${t}">${f.label} ${TH[d.getDay()]} ${dd(d)}${t===+today?" (วันนี้)":""} – ${m} ไซต์</option>`}).join("")+`</optgroup>`;
+ if([...e.options].some(o=>o.value===cur))e.value=cur}
+function filtered(){const q=$("#q").value.trim().toLowerCase(),L=$("#fLot").value,T=$("#fTeam").value,A=$("#fAdm").value,K=$("#fSt").value,D=$("#fDay").value,X=$("#fAct").value;
+ return S.filter(s=>(!q||(s.site+" "+s.du).toLowerCase().includes(q))&&(!L||s.lot===L)&&(!T||s.team===T)&&(!A||s.adm===A)&&stOk(s,K)&&dOk("plan",s,D)&&dOk("act",s,X)&&!hidden.has(s.st))}
 const STG={todo:["— ยังไม่ Survey ทั้งหมด",s=>IDX(s)<3],wait:["— Survey แล้ว ยังไม่ส่ง Report",s=>s.st==="surveyed"||s.st==="photo"],review:["— ส่งแล้ว รอตรวจ (PM + Huawei)",s=>s.st==="pm"||s.st==="huawei"],sent:["— ส่ง Report แล้วทั้งหมด",SENT]};
 function stOk(s,K){return !K||(STG[K]?STG[K][1](s):s.st===K)}
 function stOpts(id){const e=$(id),cur=e.value;
@@ -393,7 +416,7 @@ function stOpts(id){const e=$(id),cur=e.value;
  if([...e.options].some(o=>o.value===cur))e.value=cur}
 function opts(id,label,vals){const e=$(id),cur=e.value;e.innerHTML=`<option value="">${label}: ทั้งหมด</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");if(vals.includes(cur))e.value=cur}
 function render(){
- opts("#fLot","Lot",uniq("lot"));opts("#fTeam","ทีม",uniq("team"));opts("#fAdm","Admin",uniq("adm"));stOpts("#fSt");stOpts("#fsSt");$("#fsSt").value=$("#fSt").value;
+ opts("#fLot","Lot",uniq("lot"));opts("#fTeam","ทีม",uniq("team"));opts("#fAdm","Admin",uniq("adm"));opts("#fsTeam","ทีม",uniq("team"));opts("#fsAdm","Admin",uniq("adm"));stOpts("#fSt");stOpts("#fsSt");$("#fsSt").value=$("#fSt").value;dOpts("#fDay","plan");dOpts("#fsDay","plan");dOpts("#fAct","act");dOpts("#fsAct","act");$("#fsDay").value=$("#fDay").value;$("#fsAct").value=$("#fAct").value;restoreF();syncFs();
  const c=f=>S.filter(f).length,is=k=>s=>s.st===k;
  const k=[["ไซต์ทั้งหมด",S.length],["Survey แล้ว",c(SURV),"/"+S.length],["เลยแผน Survey",c(is("late")),"",1],["ส่ง Report แล้ว",c(SENT)],["รอ PM ตรวจ",c(is("pm"))],["รอ Huawei ตรวจ",c(is("huawei"))],["Completed",c(is("done"))],["Site Issue",c(is("problem")),"",1],["Reject",c(is("reject")),"",1]];
  if(isAdmin())k.push(["จ่ายแล้ว (บาท)",fmt(S.reduce((a,s)=>a+num(s.paid),0)),"ค้าง "+fmt(S.reduce((a,s)=>a+num(s.out),0))]);
@@ -418,33 +441,50 @@ function initMap(){if(map||!window.L)return;
  $("#fsBtn").onclick=e=>{e.preventDefault();setFs(!wrap.classList.contains("fs"))};
  $("#fitBtn").onclick=e=>{e.preventDefault();fitAll()};
  $("#me").onclick=e=>{e.preventDefault();$("#me").classList.add("busy");map.locate({setView:true,maxZoom:14,enableHighAccuracy:true})};
+ map.on("zoomend moveend resize",declutter);
  map.on("click",()=>{if(wrap.classList.contains("fs"))$("#fsd").classList.remove("on");$("#fres").classList.add("hide")});
  setBase(store.get("st_base","sat"));meEvents();$("#lblSel").value=store.get("st_lbl","site");
 }
-function setBase(b){if(!bases[b])b="sat";Object.values(bases).forEach(l=>map.removeLayer(l));map.removeLayer(labelLayer);bases[b].addTo(map);if(b==="sat")labelLayer.addTo(map);
+function setBase(b){if(!bases[b])b="sat";Object.values(bases).forEach(l=>map.removeLayer(l));$("#map").classList.toggle("sat",b==="sat");map.removeLayer(labelLayer);bases[b].addTo(map);if(b==="sat")labelLayer.addTo(map);
  document.querySelectorAll("#base button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.b===b));store.set("st_base",b)}
 $("#base").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&map)setBase(b.dataset.b)});
 function lblText(s){const m=$("#lblSel").value;return m==="none"?"":m==="st"?ST[s.st][2]:String(s[m]||"–")}
 function drawMarkers(){if(!map)return;const F=new Set(filtered().map(s=>s.site));
  markers.forEach(m=>map.removeLayer(m));markers.clear();
  for(const s of S){if(!s.geo||!F.has(s.site))continue;
-  const m=L.circleMarker([s.la,s.lo],{radius:9,color:"#fff",weight:2,fillColor:HEX[s.st],fillOpacity:1,bubblingMouseEvents:false}).addTo(map);
-  const t=lblText(s);if(t)m.bindTooltip(esc(t),{permanent:true,direction:"right",offset:[10,0],className:"lbl"});
+  const t=lblText(s);
+  const icon=L.divIcon({className:"pin",iconSize:[30,40],iconAnchor:[15,39],html:`<div class="pw">${PIN(HEX[s.st])}${t?`<span class="pl">${esc(t)}</span>`:""}</div>`});
+  const m=L.marker([s.la,s.lo],{icon,keyboard:false,title:s.site+" · "+ST[s.st][0]}).addTo(map);
   m.on("click",()=>showDetail(s.site,false));markers.set(s.site,m)}
  if(!fitted&&markers.size){fitAll();fitted=true}
+ hilite();declutter();
 }
+const PIN=c=>`<svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 38.5S2.5 23.6 2.5 14.6a12.5 12.5 0 0 1 25 0C27.5 23.6 15 38.5 15 38.5z" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14.6" r="4.8" fill="#fff"/></svg>`;
+/* ซ่อนป้ายที่ทับกัน (แบบ Google Maps) : ป้ายของหมุดที่เลือกได้ก่อน แล้วไล่ตามลำดับ */
+function declutter(){if(!map||!markers.size)return;
+ const pts=[...markers].map(([k,m])=>[k,m,map.latLngToContainerPoint(m.getLatLng())]);
+ const pins=pts.map(([k,,p])=>({k,x1:p.x-11,y1:p.y-38,x2:p.x+11,y2:p.y}));
+ const hit=(a,b)=>a.x1<b.x2&&a.x2>b.x1&&a.y1<b.y2&&a.y2>b.y1;
+ pts.sort((a,b)=>(b[0]===sel)-(a[0]===sel)||a[2].y-b[2].y);
+ const placed=[];
+ for(const [k,m,p] of pts){const el=m.getElement(),lab=el&&el.querySelector(".pl");if(!lab)continue;
+  const w=lab.offsetWidth||lab.textContent.length*8,W=map.getSize?map.getSize().x:9e9;
+  const R={x1:p.x+13,y1:p.y-32,x2:p.x+13+w,y2:p.y-14},Lf={x1:p.x-13-w,y1:R.y1,x2:p.x-13,y2:R.y2};
+  const free=r=>!placed.some(q=>hit(r,q))&&!pins.some(q=>q.k!==k&&hit(r,q));
+  let r=R.x2>W?Lf:R,ok=k===sel||free(r);if(!ok&&k!==sel){const alt=r===R?Lf:R;if(alt.x1>=0&&alt.x2<=W&&free(alt)){r=alt;ok=true}}
+  lab.classList.toggle("hid",!ok);lab.classList.toggle("lft",r===Lf);if(ok)placed.push(r)}}
 function fitAll(){const g=filtered().filter(s=>s.geo);if(g.length&&map)map.fitBounds(L.latLngBounds(g.map(s=>[s.la,s.lo])).pad(0.1))}
 $("#lblSel").addEventListener("change",()=>{store.set("st_lbl",$("#lblSel").value);drawMarkers();if(sel)hilite()});
 function meEvents(){map.on("locationfound",e=>{$("#me").classList.remove("busy");if(meLayer)map.removeLayer(meLayer);meLayer=L.layerGroup([L.circle(e.latlng,{radius:e.accuracy,color:"#2f7de1",weight:1,fillOpacity:.12}),L.circleMarker(e.latlng,{radius:7,color:"#fff",weight:3,fillColor:"#2f7de1",fillOpacity:1})]).addTo(map)});
  map.on("locationerror",()=>{$("#me").classList.remove("busy");$("#me").title="ไม่ได้รับสิทธิ์ตำแหน่ง"})}
-function hilite(){markers.forEach((m,k)=>{m.setStyle({color:k===sel?"#ff6a13":"#fff",weight:k===sel?4:2});m.setRadius(k===sel?12:9)});const m=markers.get(sel);if(m)m.bringToFront()}
+function hilite(){markers.forEach((m,k)=>{const el=m.getElement();if(el)el.classList.toggle("sel",k===sel);m.setZIndexOffset(k===sel?1000:0)});declutter()}
 
 /* ---------- เต็มจอ แบบ Google Maps ---------- */
 function setFs(on){wrap.classList.toggle("fs",on);document.body.classList.toggle("fsopen",on);
  const b=$("#fsBtn");if(b){b.textContent=on?"✕":"⛶";b.title=on?"ออกจากเต็มจอ":"ดูแผนที่เต็มจอ"}
- if(on){if(wrap.requestFullscreen&&!document.fullscreenElement)wrap.requestFullscreen().catch(()=>{});$("#fq").value=$("#q").value;$("#fsSt").value=$("#fSt").value;if(sel)showDetail(sel,false)}
+ if(on){if(wrap.requestFullscreen&&!document.fullscreenElement)wrap.requestFullscreen().catch(()=>{});$("#fq").value=$("#q").value;syncFs();if(sel)showDetail(sel,false)}
  else{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$("#fsd").classList.remove("on");$("#fres").classList.add("hide")}
- setTimeout(()=>map&&map.invalidateSize(),80);setTimeout(()=>map&&map.invalidateSize(),400)}
+ setTimeout(()=>map&&map.invalidateSize(),80);setTimeout(()=>{if(map){map.invalidateSize();declutter()}},400)}
 $("#fsOpen").onclick=()=>setFs(true);$("#fsClose").onclick=()=>setFs(false);
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&wrap.classList.contains("fs"))setFs(false)});
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#fpop").classList.contains("hide"))closePop();else if(wrap.classList.contains("fs"))setFs(false)}});
@@ -455,7 +495,18 @@ function fsSearch(){const v=$("#fq").value;$("#q").value=v;drawMarkers();renderL
 $("#fq").addEventListener("input",fsSearch);
 $("#fq").addEventListener("keydown",e=>{if(e.key==="Enter"){const F=filtered();if(F.length===1){showDetail(F[0].site,true);$("#fres").classList.add("hide")}else fitAll()}});
 $("#fres").addEventListener("click",e=>{const b=e.target.closest(".row");if(b){showDetail(b.dataset.s,true);$("#fres").classList.add("hide")}});
-$("#fsSt").addEventListener("change",()=>{$("#fSt").value=$("#fsSt").value;drawMarkers();renderList();hilite()});
+/* ตัวกรองในโหมดเต็มจอ + จำค่าที่เลือกไว้ในเครื่อง (ทีม / Admin / แผน Survey / Survey จริง) */
+const FSP=[["#fsTeam","#fTeam"],["#fsAdm","#fAdm"],["#fsDay","#fDay"],["#fsAct","#fAct"],["#fsSt","#fSt"]],KEEP=["#fTeam","#fAdm","#fDay","#fAct"];
+let restored=false;
+function restoreF(){if(restored)return;restored=true;KEEP.forEach(id=>{const v=store.get("st_f"+id,"");if(v&&[...$(id).options].some(o=>o.value===v))$(id).value=v});drawMarkers();renderList()}
+function saveF(){KEEP.forEach(id=>store.set("st_f"+id,$(id).value))}
+function syncFs(){FSP.forEach(([a,b])=>{if([...$(a).options].some(o=>o.value===$(b).value))$(a).value=$(b).value;$(a).classList.toggle("on",!!$(a).value)});
+ $("#fsReset").classList.toggle("hide",!FSP.some(([,b])=>$(b).value))}
+FSP.forEach(([a,b])=>{$(a).addEventListener("change",()=>{$(b).value=$(a).value;saveF();syncFs();drawMarkers();renderList();hilite();fitAll()});
+ $(b).addEventListener("change",()=>{saveF();syncFs()})});
+$("#fsReset").onclick=()=>{FSP.forEach(([,b])=>$(b).value="");saveF();syncFs();drawMarkers();renderList();hilite();fitAll()};
+[["#fDay"],["#fAct"]].forEach(([b])=>{
+ $(b).addEventListener("change",()=>{if($(b).value)fitAll()})});
 
 /* ---------- list + detail ---------- */
 function renderList(){const F=filtered().sort((a,b)=>a.site.localeCompare(b.site));
@@ -470,7 +521,8 @@ function detailHtml(s){
  <dl class="kv">${f.filter(x=>x[1]).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>`}
 function showDetail(site,zoom){const s=S.find(x=>x.site===site);if(!s)return;sel=site;const h=detailHtml(s),fs=wrap.classList.contains("fs");
  $("#detail").innerHTML=h;
- if(fs){$("#fsd").innerHTML=`<button type="button" class="fsdx" aria-label="ปิดรายละเอียด">✕</button>`+h;$("#fsd").classList.add("on");$("#fsd").scrollTop=0}
+ if(fs){$("#fsd").innerHTML=`<button type="button" class="fsdx" aria-label="ปิดรายละเอียด">✕</button>`+h;$("#fsd").classList.add("on");$("#fsd").scrollTop=0;
+  if(s.geo&&map&&map.panInside){const mob=innerWidth<=700;setTimeout(()=>map.panInside([s.la,s.lo],{paddingTopLeft:[mob?24:430,130],paddingBottomRight:[70,mob?$("#fsd").offsetHeight+40:40]}),60)}}
  document.querySelectorAll("#list .row").forEach(r=>r.classList.toggle("sel",r.dataset.s===site));hilite();
  if(zoom&&s.geo&&map){map.setView([s.la,s.lo],Math.max(map.getZoom(),14));if(!fs&&innerWidth<900)$("#detail").scrollIntoView({behavior:"smooth",block:"start"})}
 }
@@ -478,7 +530,7 @@ document.addEventListener("click",async e=>{const cp=e.target.closest(".cp");if(
  if(e.target.closest(".fsdx"))$("#fsd").classList.remove("on")});
 $("#list").addEventListener("click",e=>{const b=e.target.closest(".row");if(b)showDetail(b.dataset.s,true)});
 $("#legend").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;hidden.has(k)?hidden.delete(k):hidden.add(k);render()});
-["#q","#fLot","#fTeam","#fAdm","#fSt"].forEach(id=>$(id).addEventListener("input",()=>{drawMarkers();renderList();hilite()}));
+["#q","#fLot","#fTeam","#fAdm","#fSt","#fDay","#fAct"].forEach(id=>$(id).addEventListener("input",()=>{drawMarkers();renderList();hilite()}));
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){const F=filtered();if(F.length===1)showDetail(F[0].site,true);else fitAll()}});
 
 /* ---------- summary ---------- */
@@ -507,8 +559,12 @@ function renderSummary(){const n=S.length,cnt=k=>S.filter(s=>s.st===k).length,pc
   +grp(HEX.surveyed,"เลยกำหนดส่ง Report",S.filter(s=>(s.st==="surveyed"||s.st==="photo")&&pd(s.psub)&&pd(s.psub)<today),s=>"กำหนด "+s.psub)
   +grp("#9aa6ad","ยังไม่มี Admin",S.filter(s=>!s.adm),s=>""))||`<div class="empty">ไม่มีงานค้าง ✓</div>`;
  const chips=a=>a.map(s=>`<button type="button" class="chip" data-go="${esc(s.site)}"><i class="dot" style="background:${HEX[s.st]}"></i> ${esc(s.site)}</button>`).join("");
+ const byTeam=a=>{const g={};a.forEach(s=>(g[s.team||"ไม่ระบุทีม"]=g[s.team||"ไม่ระบุทีม"]||[]).push(s));
+  return Object.entries(g).sort((x,y)=>x[0].localeCompare(y[0])).map(([t,l])=>`<div class="teamh">ทีม ${esc(t)} <small>${l.length} ไซต์</small></div>${byAdm(l)}`).join("")};
+ const byAdm=a=>{const g={};a.forEach(s=>(g[s.adm||"ไม่มี Admin"]=g[s.adm||"ไม่มี Admin"]||[]).push(s));
+  return Object.entries(g).sort((x,y)=>x[0].localeCompare(y[0],"th")).map(([n,l])=>`<div class="admrow"><span class="admn">${esc(n)} <small>${l.length}</small></span><div class="chips">${chips(l)}</div></div>`).join("")};
  const days=[];for(let i=0;i<7;i++){const d=new Date(today);d.setDate(d.getDate()+i);const sv=S.filter(s=>IDX(s)<3&&+pd(s.plan)===+d),sb=S.filter(s=>(s.st==="surveyed"||s.st==="photo")&&+pd(s.psub)===+d);if(sv.length||sb.length)days.push([d,sv,sb])}
- $("#soon").innerHTML=days.length?days.map(([d,sv,sb])=>`<div class="day"><time>${dd(d)}<small>${TH[d.getDay()]}${+d===+today?" วันนี้":""}</small></time><div>${sv.length?`<div class="sub">Survey ${sv.length} ไซต์</div><div class="chips">${chips(sv)}</div>`:""}${sb.length?`<div class="sub" style="margin-top:6px">ส่ง Report ${sb.length} ไซต์</div><div class="chips">${chips(sb)}</div>`:""}</div></div>`).join(""):`<div class="empty">ไม่มีงานตามแผนใน 7 วันข้างหน้า</div>`;
+ $("#soon").innerHTML=days.length?days.map(([d,sv,sb])=>`<div class="day"><time>${dd(d)}<small>${TH[d.getDay()]}${+d===+today?" วันนี้":""}</small></time><div>${sv.length?`<div class="sub">Survey ${sv.length} ไซต์</div>${byTeam(sv)}`:""}${sb.length?`<div class="sub" style="margin-top:10px">ส่ง Report ${sb.length} ไซต์</div>${byAdm(sb)}`:""}</div></div>`).join(""):`<div class="empty">ไม่มีงานตามแผนใน 7 วันข้างหน้า</div>`;
  $("#adm").innerHTML=mtx("adm","Admin",["กำหนดส่งถัดไป",g=>{const nx=g.filter(s=>s.st==="surveyed"||s.st==="photo").map(s=>[pd(s.psub),s]).filter(x=>x[0]).sort((x,y)=>x[0]-y[0])[0];
   return nx?`${dd(nx[0])} · ${esc(nx[1].site)}${nx[0]<today?' <span class="badge" style="background:'+HEX.late+'">เลยกำหนด</span>':""}`:"–"}]);
  $("#team").innerHTML=mtx("team","ทีมช่าง");
