@@ -395,7 +395,7 @@ function opts(id,label,vals){const e=$(id),cur=e.value;e.innerHTML=`<option valu
 function render(){
  opts("#fLot","Lot",uniq("lot"));opts("#fTeam","ทีม",uniq("team"));opts("#fAdm","Admin",uniq("adm"));stOpts("#fSt");stOpts("#fsSt");$("#fsSt").value=$("#fSt").value;
  const c=f=>S.filter(f).length,is=k=>s=>s.st===k;
- const k=[["ไซต์ทั้งหมด",S.length],["Survey แล้ว",c(SURV),"/"+S.length],["ส่ง Report แล้ว",c(SENT)],["Completed",c(is("done"))],["เลยแผน Survey",c(is("late")),"",1],["ติดปัญหา",c(is("problem")),"",1],["Reject",c(is("reject")),"",1]];
+ const k=[["ไซต์ทั้งหมด",S.length],["Survey แล้ว",c(SURV),"/"+S.length],["เลยแผน Survey",c(is("late")),"",1],["ส่ง Report แล้ว",c(SENT)],["รอ PM ตรวจ",c(is("pm"))],["รอ Huawei ตรวจ",c(is("huawei"))],["Completed",c(is("done"))],["Site Issue",c(is("problem")),"",1],["Reject",c(is("reject")),"",1]];
  if(isAdmin())k.push(["จ่ายแล้ว (บาท)",fmt(S.reduce((a,s)=>a+num(s.paid),0)),"ค้าง "+fmt(S.reduce((a,s)=>a+num(s.out),0))]);
  $("#kpis").innerHTML=k.map(([a,b,x,hot])=>`<div class="kpi${hot&&b?" hot":""}"><span>${a}</span><strong>${esc(b)}</strong>${x?`<small>${esc(x)}</small>`:""}</div>`).join("");
  $("#legend").innerHTML=ORDER.map(k=>`<button type="button" data-k="${k}" aria-pressed="${!hidden.has(k)}"><i class="dot" style="background:${HEX[k]}"></i>${ST[k][0]} (${c(is(k))})</button>`).join("");
