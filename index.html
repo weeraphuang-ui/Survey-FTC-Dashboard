@@ -21,7 +21,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
-.wrap{max-width:1320px;margin:0 auto;padding:0 max(3vw,14px)}
+.wrap{max-width:none;margin:0 auto;padding:0 max(1.5vw,14px)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
 .badge{display:inline-flex;align-items:center;font-size:13px;font-weight:600;white-space:nowrap;padding:2px 10px;border-radius:99px;color:#fff}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
@@ -69,9 +69,9 @@ header h1 b{color:var(--acc)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:0 0 10px}
 .legend button{background:none;border:0;padding:4px 2px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--mut);font-size:13px}
 .legend button[aria-pressed=false]{opacity:.35}
-.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.mapgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);gap:14px;align-items:start}
 .mapwrap{position:relative;overflow:hidden;padding:0}
-#map{height:min(78vh,780px);min-height:460px;border-radius:14px;z-index:0}
+#map{height:calc(100vh - 370px);min-height:460px;border-radius:14px;z-index:0}
 .mapbar{position:absolute;left:10px;top:10px;z-index:500;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 70px)}
 .seg{display:inline-flex;background:#fff;border-radius:10px;box-shadow:0 1px 4px #0003;overflow:hidden}
 .seg button{border:0;background:none;padding:8px 12px;min-height:40px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
@@ -80,7 +80,9 @@ header h1 b{color:var(--acc)}
 .lbl{background:#fff;border:0;border-radius:6px;padding:1px 6px;font:600 12px "IBM Plex Sans Thai",sans-serif;color:#0f1e27;box-shadow:0 1px 3px #0004}
 .lbl::before{display:none}
 .leaflet-container{font-family:inherit}
-.side{display:flex;flex-direction:column;gap:12px;max-height:min(78vh,780px)}
+.side{display:flex;flex-direction:column;gap:12px;height:calc(100vh - 370px);min-height:460px}
+.side .list{flex:1}.side #detail{max-height:58%;overflow:auto;flex:none}
+@media(min-width:1500px){.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side #detail{max-height:none;height:100%}.side .list{height:100%}}
 .list{overflow:auto;padding:4px}
 .row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border:0;border-radius:10px;background:none;cursor:pointer;min-height:44px}
 .row:hover,.row.sel{background:#fff1e8}
@@ -95,7 +97,7 @@ header h1 b{color:var(--acc)}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acts .wide{grid-column:1/-1}
 .empty{padding:16px;color:var(--mut);font-size:14px}
-@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}.side{max-height:none}.list{max-height:420px}#map{height:62vh}}
+@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}.side{max-height:none}.list{max-height:420px}#map{height:60vh}.side{height:auto;min-height:0}.side #detail{max-height:none}}
 
 /* summary */
 .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -352,7 +354,9 @@ async function refresh(){const lt=$("#liveTxt");lt.textContent="กำลัง�
 $("#refresh").onclick=refresh;
 
 /* ---------- data + สถานะ ----------
- ลำดับการตัดสิน (ข้อแรกที่ตรงจะถูกใช้):
+ 0 ถ้า Status Detail ในชีตเป็นชื่อสถานะ 9 แบบ จะใช้ตามนั้น (ติดปัญหา / รูปไม่ครบ / Reject / รอ PM / รอ Huawei / Completed)
+   ส่วน รอ Survey (ตามแผน/เลยแผน) และ Survey แล้ว รอส่ง report คำนวณจากวันที่เสมอ
+ ถ้าไม่ใช่ ใช้ลำดับนี้ (ข้อแรกที่ตรงจะถูกใช้):
  1 Completed : Huawei Status มีคำว่า Completed / Status Detail มี "ผ่าน" / Report Status = Pass / มี 2nd Pay Date
  2 ติดปัญหา   : Remark หรือ Status Detail มีคำว่า "ติดปัญหา"
  3 ส่ง Report แล้ว (มี Actual Submit Report หรือ Resubmit Report Date)
@@ -364,7 +368,12 @@ $("#refresh").onclick=refresh;
     - รอส่ง Report
  5 ยังไม่ Survey : Plan Date ผ่านไปแล้ว = เลยแผน, นอกนั้น = ตามแผน */
 const has=(t,...w)=>{t=String(t||"").toLowerCase();return w.some(x=>t.includes(x.toLowerCase()))};
-function status(o){const rep=String(o.rep||"").trim().toLowerCase(),det=o.sdet||"",note=(o.rem||"")+" "+det,plan=pd(o.plan);
+const nrm=t=>String(t||"").toLowerCase().replace(/[\s()（）]/g,"");
+const LBL=Object.fromEntries(ORDER.map(k=>[nrm(ST[k][0]),k]));
+function status(o){
+ // ถ้า Status Detail เป็นชื่อสถานะ 9 แบบ ใช้ตามนั้นเลย (ยกเว้น รอ Survey / รอส่ง report ที่คำนวณจากวันที่เสมอ)
+ const fixed=LBL[nrm(o.sdet)];if(fixed&&!["planned","late","surveyed"].includes(fixed))return fixed;
+ const rep=String(o.rep||"").trim().toLowerCase(),det=o.sdet||"",note=(o.rem||"")+" "+det,plan=pd(o.plan);
  if(has(o.hst,"completed")||rep==="pass"||o.p2d||(has(det,"ผ่าน")&&!has(det,"ไม่ผ่าน")))return"done";
  if(has(note,"ติดปัญหา")||has(o.hst,"problem"))return"problem";
  if(o.asub||o.resub){
