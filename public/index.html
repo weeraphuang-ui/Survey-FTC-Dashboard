@@ -512,7 +512,7 @@ $("#fsReset").onclick=()=>{FSP.forEach(([,b])=>$(b).value="");saveF();syncFs();d
 function renderList(){const F=filtered().sort((a,b)=>a.site.localeCompare(b.site));
  $("#list").innerHTML=F.length?F.map(s=>`<button type="button" class="row${s.site===sel?" sel":""}" data-s="${esc(s.site)}"><i class="dot" style="background:${HEX[s.st]}"></i><span><b>${esc(s.site)}</b><em>${esc(s.lot)} · ${esc(s.team||"–")} · ${esc(s.adm||"ยังไม่มี Admin")}</em></span><span class="r">${ST[s.st][2]}<br>${esc(s.asv||s.plan||"–")}</span></button>`).join(""):`<div class="empty">ไม่พบไซต์ที่ตรงกับการค้นหา</div>`}
 function detailHtml(s){
- const f=[["Lot",s.lot],["ทีมช่าง",s.team],["Admin Report",s.adm],["วันรับงาน",s.rec],["แผน Survey",s.plan],["Survey จริง",s.asv],["แผนส่ง Report",s.psub],["ส่ง Report จริง",s.asub],["Resubmit Report",s.resub],["Huawei Status",s.hst],["Status Detail",s.sdet],["Report Status",s.rep],["หมายเหตุ",s.rem],["อัปเดตสถานะ",s.supd]];
+ const f=[["Lot",s.lot],["ทีมช่าง",s.team],["Admin Report",s.adm],["Tower Type",s.tt],["ความสูงเสา (ม.)",s.th],["วันรับงาน",s.rec],["แผน Survey",s.plan],["Survey จริง",s.asv],["แผนส่ง Report",s.psub],["ส่ง Report จริง",s.asub],["Resubmit Report",s.resub],["Huawei Status",s.hst],["Status Detail",s.sdet],["Report Status",s.rep],["หมายเหตุ",s.rem],["อัปเดตสถานะ",s.supd]];
  if(isAdmin())f.push(["ราคา (บาท)",s.price],["งวด 1 (บาท)",s.p1&&`${s.p1}${s.p1d?" · จ่าย "+s.p1d:""}`],["งวด 1 สุทธิ (หัก 3%)",s.net1],["งวด 2 (บาท)",s.p2&&`${s.p2}${s.p2d?" · จ่าย "+s.p2d:""}`],["งวด 2 สุทธิ (หัก 3%)",s.net2],["จ่ายแล้ว (บาท)",s.paid],["ค้างจ่าย (บาท)",s.out]);
  f.push(["พิกัด",s.geo?`${s.la.toFixed(6)}, ${s.lo.toFixed(6)}`:"ไม่มีพิกัด"]);
  const q=s.geo?`${s.la},${s.lo}`:"";
@@ -576,7 +576,7 @@ function renderSummary(){const n=S.length,cnt=k=>S.filter(s=>s.st===k).length,pc
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){location.hash="map";setTimeout(()=>{map&&map.invalidateSize();showDetail(b.dataset.go,true)},60)}});
 
 /* ---------- table : ตัวกรองทุกคอลัมน์ ---------- */
-function cols(){const c=[["site","ไซต์"],["du","DU Name"],["lot","Lot"],["team","ทีม"],["adm","Admin"],["rec","วันรับงาน","d"],["plan","แผน Survey","d"],["asv","Survey จริง","d"],["psub","แผนส่ง Report","d"],["asub","ส่ง Report จริง","d"],["resub","Resubmit","d"],["st","สถานะ"],["hst","Huawei Status"],["sdet","Status Detail"],["rem","หมายเหตุ"]];
+function cols(){const c=[["site","ไซต์"],["du","DU Name"],["lot","Lot"],["team","ทีม"],["adm","Admin"],["rec","วันรับงาน","d"],["plan","แผน Survey","d"],["asv","Survey จริง","d"],["psub","แผนส่ง Report","d"],["asub","ส่ง Report จริง","d"],["resub","Resubmit","d"],["st","สถานะ"],["tt","Tower Type"],["th","ความสูง (ม.)"],["hst","Huawei Status"],["sdet","Status Detail"],["rem","หมายเหตุ"]];
  if(isAdmin())c.push(["price","ราคา","n"],["paid","จ่ายแล้ว","n"],["out","ค้างจ่าย","n"]);return c}
 const cell=(s,k)=>k==="st"?ST[s.st][0]:String(s[k]??"").trim();
 function rowsFor(except){const q=$("#tq").value.trim().toLowerCase(),TC=cols();
