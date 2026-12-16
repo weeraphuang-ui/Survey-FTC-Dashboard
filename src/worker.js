@@ -253,10 +253,228 @@ async function users_POST({ request, env }) {
   return json({ ok: true, users: list(L), me: s.user.u });
 }
 
+// ===== LINE แจ้งเตือน (Messaging API) =====
+// ตั้งค่าในเมนู ตั้งค่า > แจ้งเตือน LINE (Admin) เก็บใน KV คีย์ line_cfg
+// ส่งตามเวลาด้วย Cron Trigger ทุก 15 นาที (wrangler.jsonc: "triggers": { "crons": ["*/15 * * * *"] })
+const LINE_API = "https://api.line.me/v2/bot";
+const ST_LABEL = {
+  problem: "Site Problem ติดปัญหา", planned: "รอ Survey (ตามแผน)", late: "รอ Survey (เลยแผน)",
+  surveyed: "Survey แล้ว รอส่ง report", photo: "Survey แล้ว รูปไม่ครบต้องไปเก็บใหม่", reject: "ส่ง Report แล้ว (Reject)",
+  pm: "ส่ง Report แล้ว (รอตรวจจาก PM)", huawei: "ส่ง Report แล้ว (รอตรวจจาก Huawei)", done: "ส่ง Report แล้ว (Completed)",
+};
+const LINE_TYPES = {
+  plan: { name: "แผน Survey วันถัดไปของแต่ละทีม", time: "17:30", on: true },
+  reject: { name: "Report ถูก Reject (แจ้งทันที)", time: null, on: true },
+  late: { name: "ไซต์ที่เข้าไม่ทันตามแผน", time: "19:00", on: true },
+  due: { name: "Report ครบกำหนด / เลยกำหนดส่ง", time: "08:00", on: false },
+  daily: { name: "สรุปผลงานประจำวัน", time: "19:00", on: false },
+};
+const TH_DAY = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+const bkkNow = () => new Date(Date.now() + 7 * 3600e3); // ใช้ getUTC* = เวลาไทย
+const dayKey = (d) => `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
+const dmy = (d) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
+const dm = (d) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+const pdate = (s) => { const m = String(s || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? Date.UTC(+m[3], m[2] - 1, +m[1]) : null; };
+const has = (t, ...w) => { t = String(t || "").toLowerCase(); return w.some((x) => t.includes(x.toLowerCase())); };
+const nrm = (t) => String(t || "").toLowerCase().replace(/[\s()（）]/g, "");
+const LBL = Object.fromEntries(Object.entries(ST_LABEL).map(([k, v]) => [nrm(v), k]));
+
+// สถานะ 9 แบบ (ตรรกะเดียวกับหน้าเว็บ)
+function siteStatus(o, today) {
+  const fixed = LBL[nrm(o.sdet)];
+  if (fixed && !["planned", "late", "surveyed"].includes(fixed)) return fixed;
+  const rep = String(o.rep || "").trim().toLowerCase(), det = o.sdet || "", note = (o.rem || "") + " " + det, plan = pdate(o.plan);
+  if (has(o.hst, "completed") || rep === "pass" || o.p2d || (has(det, "ผ่าน") && !has(det, "ไม่ผ่าน"))) return "done";
+  if (has(note, "ติดปัญหา") || has(o.hst, "problem")) return "problem";
+  if (o.asub || o.resub) {
+    if (!o.resub && (has(det, "reject", "ไม่ผ่าน") || rep === "fail")) return "reject";
+    if (has(o.hst, "huawei") || has(det, "huawei")) return "huawei";
+    return "pm";
+  }
+  if (o.asv) return has(note, "เก็บรูป", "รูปไม่ครบ") ? "photo" : "surveyed";
+  return plan !== null && plan < today ? "late" : "planned";
+}
+async function lineSites(env, ctx) {
+  const data = await sheet(env, ctx);
+  const values = data.values || [], head = (values[0] || []).map(norm), idx = {};
+  for (const [k, names] of Object.entries(FIELDS)) {
+    const i = names.map(norm).map((n) => head.indexOf(n)).find((i) => i >= 0);
+    if (i !== undefined) idx[k] = i;
+  }
+  const now = bkkNow(), today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return values.slice(1).filter((r) => r[idx.du] || r[idx.site]).map((r) => {
+    const o = Object.fromEntries(Object.entries(idx).map(([k, i]) => [k, String(r[i] ?? "").trim()]));
+    o.site = o.site || String(o.du || "").slice(0, 7); o.st = siteStatus(o, today); return o;
+  });
+}
+const groupBy = (arr, f) => arr.reduce((m, x) => { const k = f(x) || "–"; (m[k] = m[k] || []).push(x); return m; }, {});
+const sortTh = (a, b) => a.localeCompare(b, "th");
+
+// ข้อความแต่ละประเภท (คืนค่า null ถ้าไม่มีอะไรต้องแจ้ง)
+function buildMsg(type, S, extra = {}) {
+  const now = bkkNow(), today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const D = (t) => new Date(t), tmr = today + 864e5;
+  if (type === "plan") {
+    const g = S.filter((s) => !s.asv && pdate(s.plan) === tmr);
+    if (!g.length) return `📋 แผน Survey พรุ่งนี้ ${TH_DAY[D(tmr).getUTCDay()]} ${dmy(D(tmr))}\nไม่มีไซต์ตามแผน`;
+    const teams = groupBy(g, (s) => s.team);
+    return `📋 แผน Survey พรุ่งนี้ ${TH_DAY[D(tmr).getUTCDay()]} ${dmy(D(tmr))} (${g.length} ไซต์)\n` +
+      Object.keys(teams).sort().map((t) => `\n🚩 ทีม ${t} (${teams[t].length})\n` +
+        teams[t].sort((a, b) => sortTh(a.adm || "", b.adm || "") || a.site.localeCompare(b.site)).map((s) => `• ${s.site} – ${s.adm || "ไม่มี Admin"}`).join("\n")).join("\n");
+  }
+  if (type === "reject") {
+    const g = extra.sites || S.filter((s) => s.st === "reject");
+    if (!g.length) return null;
+    return `⚠️ Report ถูก Reject (${g.length} ไซต์)\n` + g.map((s) => `• ${s.site} – Admin ${s.adm || "–"} (${s.lot || ""})`).join("\n") + `\nกรุณาแก้ไขและส่ง Report ใหม่`;
+  }
+  if (type === "late") {
+    const g = S.filter((s) => !s.asv && s.st !== "problem" && pdate(s.plan) !== null && pdate(s.plan) <= today);
+    const p = S.filter((s) => s.st === "problem");
+    if (!g.length && !p.length) return null;
+    let t = `⏰ ไซต์ที่ยังไม่ได้เข้าตามแผน (ณ ${dm(D(today))} ${String(now.getUTCHours()).padStart(2, "0")}:${String(now.getUTCMinutes()).padStart(2, "0")})`;
+    if (g.length) { const teams = groupBy(g, (s) => s.team);
+      t += ` – ${g.length} ไซต์\n` + Object.keys(teams).sort().map((k) => `\n🚩 ทีม ${k}\n` + teams[k].sort((a, b) => pdate(a.plan) - pdate(b.plan)).map((s) => `• ${s.site} – แผน ${dm(D(pdate(s.plan)))} (${s.adm || "–"})`).join("\n")).join("\n"); }
+    if (p.length) t += `\n\n🐝 Site Issue (${p.length})\n` + p.map((s) => `• ${s.site} – ${s.rem || s.sdet || "ติดปัญหา"}`).join("\n");
+    t += `\n\nกรุณาอัปเดตแผนใหม่หรือวันที่ Survey จริงในชีต`;
+    return t;
+  }
+  if (type === "due") {
+    const g = S.filter((s) => (s.st === "surveyed" || s.st === "photo") && pdate(s.psub) !== null && pdate(s.psub) <= tmr);
+    if (!g.length) return null;
+    const ad = groupBy(g, (s) => s.adm);
+    return `📝 Report ครบกำหนด / เลยกำหนดส่ง (${g.length} ไซต์)\n` + Object.keys(ad).sort(sortTh).map((a) => `\n👤 ${a}\n` + ad[a].sort((x, y) => pdate(x.psub) - pdate(y.psub)).map((s) => {
+      const d = pdate(s.psub); return `• ${s.site} – กำหนด ${dm(D(d))} ${d < today ? "🔴 เลยกำหนด" : d === today ? "🟠 วันนี้" : "🟡 พรุ่งนี้"}`; }).join("\n")).join("\n");
+  }
+  if (type === "daily") {
+    const sv = S.filter((s) => pdate(s.asv) === today), nd = extra.newDone || [];
+    const c = (k) => S.filter((s) => s.st === k).length;
+    let t = `📊 สรุปผลงานวันที่ ${dmy(D(today))}\n`;
+    const teams = groupBy(sv, (s) => s.team);
+    t += sv.length ? `\n✅ Survey วันนี้ ${sv.length} ไซต์\n` + Object.keys(teams).sort().map((k) => `ทีม ${k}: ${teams[k].map((s) => s.site).join(", ")}`).join("\n") : `\nวันนี้ยังไม่มีการลง Survey`;
+    if (nd.length) t += `\n\n🎉 Completed ใหม่ ${nd.length} ไซต์\n${nd.join(", ")}`;
+    t += `\n\nภาพรวม ${S.length} ไซต์: Completed ${c("done")} · รอ Huawei ${c("huawei")} · รอ PM ${c("pm")} · Reject ${c("reject")} · รอส่ง Report ${c("surveyed") + c("photo")} · รอ Survey ${c("planned") + c("late")}`;
+    return t;
+  }
+  return null;
+}
+async function linePush(cfg, text) {
+  const r = await fetch(`${LINE_API}/message/push`, {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.token}` },
+    body: JSON.stringify({ to: cfg.groupId, messages: [{ type: "text", text: text.slice(0, 4900) }] }),
+  });
+  if (!r.ok) { const e = await r.text(); throw new Error(`LINE ${r.status}: ${e.slice(0, 200)}`); }
+  return true;
+}
+async function lineGet(cfg, path) { const r = await fetch(LINE_API + path, { headers: { Authorization: `Bearer ${cfg.token}` } }); return r.ok ? r.json() : null; }
+async function getLineCfg(env) {
+  const c = (await env.USERS_KV.get("line_cfg", "json")) || {};
+  c.types = Object.fromEntries(Object.entries(LINE_TYPES).map(([k, d]) => [k, { on: c.types?.[k]?.on ?? d.on, time: c.types?.[k]?.time ?? d.time }]));
+  return c;
+}
+const mask = (t) => (t ? "••••••" + t.slice(-4) : "");
+async function lineLog(env, entry) {
+  const l = (await env.USERS_KV.get("line_log", "json")) || [];
+  l.unshift({ at: bkkNow().toISOString().slice(0, 16).replace("T", " "), ...entry });
+  await env.USERS_KV.put("line_log", JSON.stringify(l.slice(0, 15)));
+}
+
+async function line_GET({ request, env }) {
+  const [, err] = await admin(request, env); if (err) return err;
+  const c = await getLineCfg(env);
+  const out = { token: mask(c.token), hasToken: !!c.token, groupId: c.groupId || "", types: c.types, defs: LINE_TYPES,
+    seen: (await env.USERS_KV.get("line_seen", "json")) || [], log: (await env.USERS_KV.get("line_log", "json")) || [],
+    webhook: new URL(request.url).origin + "/api/line/webhook" };
+  if (c.token) {
+    const [q, u, bot] = await Promise.all([lineGet(c, "/message/quota"), lineGet(c, "/message/quota/consumption"), lineGet(c, "/info")]);
+    out.quota = q ? { type: q.type, limit: q.value ?? null, used: u?.totalUsage ?? null } : null;
+    out.bot = bot ? { name: bot.displayName, id: bot.basicId } : null;
+    if (c.groupId) { const m = await lineGet(c, `/group/${c.groupId}/members/count`); out.members = m?.count ?? null; }
+  }
+  return json(out);
+}
+async function line_POST({ request, env }) {
+  const [, err] = await admin(request, env); if (err) return err;
+  const b = await request.json().catch(() => ({}));
+  const c = await getLineCfg(env);
+  if (typeof b.token === "string" && b.token.trim()) c.token = b.token.trim();
+  if (b.clearToken) delete c.token;
+  if (typeof b.groupId === "string") c.groupId = b.groupId.trim();
+  if (b.types) for (const k of Object.keys(LINE_TYPES)) if (b.types[k]) {
+    c.types[k].on = !!b.types[k].on;
+    if (LINE_TYPES[k].time && /^\d{2}:\d{2}$/.test(b.types[k].time || "")) c.types[k].time = b.types[k].time;
+  }
+  await env.USERS_KV.put("line_cfg", JSON.stringify(c));
+  return json({ ok: true });
+}
+async function linePreview(env, ctx, type) {
+  const S = await lineSites(env, ctx);
+  return buildMsg(type, S) || `(ตอนนี้ไม่มีรายการสำหรับ "${LINE_TYPES[type].name}" จึงจะไม่ส่งข้อความ)`;
+}
+async function line_test_POST(ctx) {
+  const { request, env } = ctx;
+  const [, err] = await admin(request, env); if (err) return err;
+  const b = await request.json().catch(() => ({}));
+  const c = await getLineCfg(env);
+  try {
+    const text = b.type && LINE_TYPES[b.type] ? await linePreview(env, ctx, b.type) : "✅ ทดสอบแจ้งเตือนจาก Survey Tracker Team Atthapon\nการเชื่อมต่อ LINE ใช้งานได้";
+    if (b.preview) return json({ text });
+    if (!c.token || !c.groupId) return json({ error: "กรุณาใส่ Channel Access Token และ Group ID ก่อน" }, 400);
+    await linePush(c, text); await lineLog(env, { type: b.type || "test", ok: true, manual: true });
+    return json({ ok: true, text });
+  } catch (e) { return json({ error: String(e.message || e) }, 502); }
+}
+// LINE จะส่ง event มาที่นี่เมื่อ Bot ถูกเชิญเข้ากลุ่ม / มีข้อความในกลุ่ม -> เก็บ Group ID ไว้ให้ Admin เลือก
+async function line_webhook_POST({ request, env }) {
+  const b = await request.json().catch(() => ({}));
+  const seen = (await env.USERS_KV.get("line_seen", "json")) || [];
+  for (const ev of b.events || []) {
+    const id = ev.source?.groupId || ev.source?.roomId;
+    if (id && /^[CR][0-9a-f]{32}$/.test(id) && !seen.some((x) => x.id === id)) seen.unshift({ id, type: ev.type, at: bkkNow().toISOString().slice(0, 16).replace("T", " ") });
+  }
+  await env.USERS_KV.put("line_seen", JSON.stringify(seen.slice(0, 5)));
+  return json({ ok: true });
+}
+
+// เรียกทุก 15 นาทีจาก Cron Trigger
+async function lineCron(env, ctx) {
+  const c = await getLineCfg(env);
+  if (!c.token || !c.groupId) return;
+  const now = bkkNow(), today = dayKey(now), mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const sent = (await env.USERS_KV.get("line_sent", "json")) || {};
+  let S; try { S = await lineSites(env, ctx); } catch (e) { await lineLog(env, { type: "cron", ok: false, error: String(e.message || e) }); return; }
+  const parts = [], fired = [];
+  // แจ้ง Reject ใหม่ + เก็บ Completed ใหม่ไว้สรุปรายวัน (เทียบกับรอบก่อน)
+  const prev = await env.USERS_KV.get("line_snap", "json");
+  const snap = Object.fromEntries(S.map((s) => [s.site, s.st]));
+  let nd = (await env.USERS_KV.get("line_newdone", "json")) || { day: today, sites: [] };
+  if (nd.day !== today) nd = { day: today, sites: [] };
+  if (prev) {
+    const newRej = S.filter((s) => s.st === "reject" && prev[s.site] && prev[s.site] !== "reject");
+    if (c.types.reject.on && newRej.length) { parts.push(buildMsg("reject", S, { sites: newRej })); fired.push("reject"); }
+    S.filter((s) => s.st === "done" && prev[s.site] && prev[s.site] !== "done").forEach((s) => { if (!nd.sites.includes(s.site)) nd.sites.push(s.site); });
+  }
+  await env.USERS_KV.put("line_snap", JSON.stringify(snap));
+  await env.USERS_KV.put("line_newdone", JSON.stringify(nd));
+  // ประเภทที่ส่งตามเวลา: ถึงเวลาแล้ว (ภายใน 2 ชม.) และวันนี้ยังไม่ได้ส่ง -> รวมเป็นข้อความเดียว
+  for (const k of ["due", "plan", "late", "daily"]) {
+    const t = c.types[k]; if (!t.on || !t.time) continue;
+    const [hh, mm] = t.time.split(":").map(Number), at = hh * 60 + mm;
+    if (mins >= at && mins < at + 120 && sent[k] !== today) {
+      const m = buildMsg(k, S, { newDone: nd.sites }); sent[k] = today;
+      if (m) { parts.push(m); fired.push(k); }
+    }
+  }
+  await env.USERS_KV.put("line_sent", JSON.stringify(sent));
+  if (!parts.length) return;
+  try { await linePush(c, parts.join("\n\n━━━━━━━━━━\n\n")); await lineLog(env, { type: fired.join("+"), ok: true }); }
+  catch (e) { await lineLog(env, { type: fired.join("+"), ok: false, error: String(e.message || e) }); }
+}
+
 // ===== router =====
 const ROUTES = {
   "/api/login": { POST: login_POST }, "/api/logout": { POST: logout_POST }, "/api/me": { GET: me_GET },
   "/api/password": { POST: password_POST }, "/api/users": { GET: users_GET, POST: users_POST }, "/api/data": { GET: data_GET },
+  "/api/line": { GET: line_GET, POST: line_POST }, "/api/line/test": { POST: line_test_POST }, "/api/line/webhook": { POST: line_webhook_POST },
 };
 export default {
   async fetch(request, env, c) {
@@ -269,5 +487,9 @@ export default {
     }
     if (url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
     return env.ASSETS.fetch(request);
+  },
+  // Cron Trigger (ทุก 15 นาที) -> แจ้งเตือน LINE
+  async scheduled(event, env, c) {
+    c.waitUntil(lineCron(env, { waitUntil: c.waitUntil.bind(c) }));
   },
 };
