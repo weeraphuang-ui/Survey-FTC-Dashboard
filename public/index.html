@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Survey Tracker K.Mac</title>
+<title>Survey Tracker Team Atthapon</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0f1e27">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Survey K.Mac">
+<meta name="apple-mobile-web-app-title" content="Survey Atthapon">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -128,6 +128,14 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 .f input,.f select,.utbl input,.utbl select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--card)}
 .f .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .f .btn{margin-top:14px}
+.lnstat{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px}.lnstat span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px}.lnstat span.ok{background:#e7f8ee;border-color:#a8e3c0;color:#0b6b3a}.lnstat span.bad{background:#fdecee;border-color:#f3b3bb;color:#9b1c2c}
+.hint{color:var(--mut);font-size:13px;display:block;margin-top:4px}.lnh{margin:16px 0 6px;font-size:15px}
+.lntypes{display:grid;gap:6px}.lnrow{display:grid;grid-template-columns:auto minmax(0,1fr) 120px auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.lnrow input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#06c755}.lnrow input[type=time]{min-height:38px;padding:4px 8px;font-size:15px}.lnrow .now{font-size:12px;color:var(--mut)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}.seen{margin:4px 6px 0 0}
+.lnprev{white-space:pre-wrap;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 14px;font:14px/1.5 "IBM Plex Sans Thai",sans-serif;max-height:360px;overflow:auto}
+.lnhelp{margin-top:12px}.lnhelp summary{cursor:pointer;font-weight:600}.lnhelp li{margin:6px 0}.lnhelp code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:12px;word-break:break-all}
+@media(max-width:600px){.lnrow{grid-template-columns:auto minmax(0,1fr)}.lnrow .tcell,.lnrow .bcell{grid-column:2}}
 .utbl td{vertical-align:middle}.utbl .acts2{display:flex;gap:6px;flex-wrap:wrap}
 .utbl .btn{min-height:38px;padding:4px 10px;font-size:13px}
 .btn.dang{color:#b4235a;border-color:#f1c3cf}
@@ -203,7 +211,7 @@ body.fsopen{overflow:hidden}
 
 <div id="login" class="gate hide">
  <form class="card" id="lform" autocomplete="on">
-  <h1>Survey Tracker <b>K.Mac</b></h1>
+  <h1>Survey Tracker <b>Team Atthapon</b></h1>
   <p>เข้าสู่ระบบเพื่อดูข้อมูลไซต์ Survey</p>
   <label for="lu">ชื่อผู้ใช้</label><input id="lu" name="username" autocomplete="username" required>
   <label for="lp">รหัสผ่าน</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
@@ -228,7 +236,7 @@ body.fsopen{overflow:hidden}
 <header>
  <div class="wrap">
   <div class="top">
-   <h1>Survey Tracker <b>K.Mac</b></h1>
+   <h1>Survey Tracker <b>Team Atthapon</b></h1>
    <div class="who"><span class="live" id="live"><i></i><span id="liveTxt">กำลังโหลด…</span></span>
     <button class="btn hide" id="install" type="button">⤓ ติดตั้งแอป</button><button class="btn" id="refresh" type="button">↻ รีเฟรช</button>
     <span id="uname"></span><button class="btn" id="logout" type="button">ออกจากระบบ</button></div>
@@ -302,6 +310,29 @@ body.fsopen{overflow:hidden}
    <div><label for="nr">สิทธิ์</label><select id="nr"><option value="viewer">ทีมงาน – ดูสถานะงาน</option><option value="admin">Admin – เห็นการเงิน + จัดการบัญชี</option></select></div>
    <div><label for="np">รหัสผ่านชั่วคราว</label><input id="np" autocomplete="off" minlength="8" required></div></div>
    <button class="btn pri" type="submit">เพิ่มผู้ใช้</button><div id="amsg" role="status"></div></form>
+ </div>
+ <div class="card wide2 hide" id="lineCard"><h3>แจ้งเตือน LINE Official Account <span class="badge" style="background:#06c755">LINE</span> <span class="badge" style="background:#0f1e27">Admin</span></h3>
+  <div id="lnStat" class="lnstat"></div>
+  <form class="f" id="lnForm" autocomplete="off">
+   <div class="grid">
+    <div><label for="lnTok">Channel Access Token</label><input id="lnTok" type="password" autocomplete="new-password" placeholder="วาง Token จาก LINE Developers"><small id="lnTokNow" class="hint"></small></div>
+    <div><label for="lnGid">Group ID</label><input id="lnGid" placeholder="C1234…  (ขึ้นต้นด้วย C ยาว 33 ตัว)" pattern="[CR][0-9a-f]{32}" title="Group ID ขึ้นต้นด้วย C ตามด้วยตัวอักษร 32 ตัว"><div id="lnSeen" class="hint"></div></div>
+   </div>
+   <h4 class="lnh">เลือกการแจ้งเตือน</h4>
+   <div id="lnTypes" class="lntypes"></div>
+   <div class="acts"><button class="btn pri" type="submit">บันทึกการตั้งค่า</button><button class="btn" type="button" id="lnTest">ส่งข้อความทดสอบ</button></div>
+   <div id="lnMsg" role="status"></div>
+  </form>
+  <pre id="lnPrev" class="lnprev hide"></pre>
+  <details class="lnhelp"><summary>วิธีตั้งค่า LINE Official Account (ทำครั้งเดียว)</summary><ol>
+   <li>เข้า <b>developers.line.biz</b> แล้ว Login ด้วยบัญชี LINE → เลือก Provider → เลือก LINE Official Account ที่มีอยู่ (หรือสร้างใหม่) แล้วเปิดใช้ <b>Messaging API</b></li>
+   <li>ใน LINE Official Account Manager → ตั้งค่า → เปิด <b>อนุญาตให้บัญชีเข้าร่วมกลุ่ม</b></li>
+   <li>ใน LINE Developers แท็บ <b>Messaging API</b> → กด Issue <b>Channel access token (long-lived)</b> → คัดลอกมาวางในช่องด้านบน</li>
+   <li>ใส่ Webhook URL: <code id="lnHook"></code> <button class="btn sm" type="button" id="lnHookCp">คัดลอก</button> แล้วเปิด <b>Use webhook</b></li>
+   <li>เชิญ LINE OA เข้ากลุ่มของทีม แล้วพิมพ์ข้อความอะไรก็ได้ 1 ครั้ง → เปิดหน้านี้ใหม่ Group ID จะขึ้นให้กดเลือก</li>
+   <li>กด <b>บันทึก</b> แล้ว <b>ส่งข้อความทดสอบ</b> ถ้ากลุ่มได้รับข้อความ แปลว่าใช้งานได้</li>
+  </ol><p class="hint">การส่งตามเวลาต้องเปิด Cron ในไฟล์ <code>wrangler.jsonc</code>: <code>"triggers": { "crons": ["*/15 * * * *"] }</code><br>LINE นับโควตาตามจำนวนคนในกลุ่ม: ส่ง 1 ครั้งในกลุ่ม 8 คน = 8 ข้อความ ระบบจะรวมรายการที่ถึงเวลาพร้อมกันเป็นข้อความเดียวให้</p></details>
+  <div id="lnLog" class="hint"></div>
  </div>
  <div class="card wide2 hide" id="umCard"><h3>จัดการบัญชีผู้ใช้ <span class="badge" style="background:#0f1e27">Admin</span></h3>
   <div class="scroll"><table class="utbl" id="utbl"></table></div><div id="umsg" role="status"></div>
@@ -630,6 +661,36 @@ $("#pwform").addEventListener("submit",async e=>{e.preventDefault();const m=$("#
  if($("#pnew").value!==$("#pnew2").value){m.textContent="รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน";return}
  try{ME=await post("/api/password",{current:$("#pcur").value,password:$("#pnew").value});["#pcur","#pnew","#pnew2"].forEach(i=>$(i).value="");m.className="err ok";m.textContent="เปลี่ยนรหัสผ่านเรียบร้อย ✓";renderMe()}catch(err){if(err.message!=="auth")m.textContent=err.message}});
 let UL=[],MEU="";
+/* ---------- LINE แจ้งเตือน ---------- */
+let LN=null;
+async function loadLine(){if(!ME||ME.role!=="admin")return;$("#lineCard").classList.remove("hide");
+ try{LN=await api("/api/line");renderLine()}catch(e){if(e.message!=="auth")$("#lnMsg").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+function renderLine(){const j=LN,st=[];
+ st.push(j.hasToken?`<span class="ok">✓ ใส่ Token แล้ว${j.bot?` · ${esc(j.bot.name)} (${esc(j.bot.id)})`:""}</span>`:`<span class="bad">ยังไม่ได้ใส่ Token</span>`);
+ st.push(j.groupId?`<span class="ok">✓ Group ID${j.members!=null?` · สมาชิก ${j.members} คน`:""}</span>`:`<span class="bad">ยังไม่ได้ใส่ Group ID</span>`);
+ if(j.quota)st.push(`<span>โควตาเดือนนี้: ใช้ ${j.quota.used??"?"} / ${j.quota.limit??"ไม่จำกัด"} ข้อความ</span>`);
+ if(j.members)st.push(`<span>ส่ง 1 ครั้ง ≈ ${j.members} ข้อความ</span>`);
+ $("#lnStat").innerHTML=st.join("");
+ $("#lnTok").value="";$("#lnTokNow").textContent=j.hasToken?`Token ปัจจุบัน ${j.token} (เว้นว่างไว้ถ้าไม่เปลี่ยน)`:"";
+ $("#lnGid").value=j.groupId;$("#lnHook").textContent=j.webhook;
+ $("#lnSeen").innerHTML=j.seen.length?"กลุ่มที่ LINE OA อยู่: "+j.seen.map(s=>`<button type="button" class="btn sm seen" data-gid="${esc(s.id)}">${esc(s.id.slice(0,10))}… (${esc(s.at)})</button>`).join(""):"";
+ $("#lnTypes").innerHTML=Object.entries(j.defs).map(([k,d])=>{const t=j.types[k];return `<div class="lnrow"><input type="checkbox" id="ln_${k}" ${t.on?"checked":""} aria-label="${esc(d.name)}"><label for="ln_${k}" style="margin:0;font-weight:600">${esc(d.name)}</label>
+  <span class="tcell">${d.time?`<input type="time" id="lnt_${k}" value="${esc(t.time)}" aria-label="เวลาแจ้ง ${esc(d.name)}">`:`<span class="now">ตรวจทุก 15 นาที</span>`}</span>
+  <span class="bcell" style="display:flex;gap:6px"><button type="button" class="btn sm" data-lnprev="${k}">ดูตัวอย่าง</button><button type="button" class="btn sm" data-lnsend="${k}">ส่งตอนนี้</button></span></div>`}).join("");
+ $("#lnLog").innerHTML=j.log.length?"ส่งล่าสุด: "+j.log.slice(0,5).map(l=>`${esc(l.at)} ${esc(l.type)} ${l.ok?"✓":"✗ "+esc(l.error||"")}`).join(" · "):""}
+$("#lnForm").addEventListener("submit",async e=>{e.preventDefault();const types={};Object.keys(LN.defs).forEach(k=>types[k]={on:$("#ln_"+k).checked,time:$("#lnt_"+k)?$("#lnt_"+k).value:null});
+ const b={groupId:$("#lnGid").value.trim(),types};if($("#lnTok").value.trim())b.token=$("#lnTok").value.trim();
+ try{await api("/api/line",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});$("#lnMsg").innerHTML=`<div class="ok">บันทึกแล้ว ✓</div>`;loadLine()}catch(x){$("#lnMsg").innerHTML=`<div class="err">${esc(x.message)}</div>`}});
+async function lnCall(body,btn){const t=btn.textContent;btn.disabled=true;btn.textContent="กำลังส่ง…";
+ try{const j=await api("/api/line/test",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});$("#lnPrev").textContent=j.text;$("#lnPrev").classList.remove("hide");
+  $("#lnMsg").innerHTML=body.preview?`<div class="hint">ตัวอย่างข้อความ (ยังไม่ได้ส่ง)</div>`:`<div class="ok">ส่งเข้ากลุ่ม LINE แล้ว ✓</div>`;if(!body.preview)loadLine()}
+ catch(x){$("#lnMsg").innerHTML=`<div class="err">${esc(x.message)}</div>`}finally{btn.disabled=false;btn.textContent=t}}
+$("#lnTest").onclick=e=>lnCall({},e.target);
+$("#lineCard").addEventListener("click",e=>{const p=e.target.closest("[data-lnprev]"),s=e.target.closest("[data-lnsend]"),g=e.target.closest("[data-gid]");
+ if(p)lnCall({type:p.dataset.lnprev,preview:true},p);
+ if(s&&confirm("ส่งข้อความนี้เข้ากลุ่ม LINE ตอนนี้เลยไหม?"))lnCall({type:s.dataset.lnsend},s);
+ if(g)$("#lnGid").value=g.dataset.gid});
+$("#lnHookCp").onclick=async()=>{try{await navigator.clipboard.writeText($("#lnHook").textContent);$("#lnHookCp").textContent="คัดลอกแล้ว ✓"}catch(e){}};
 async function loadUsers(){if(!ME||ME.role!=="admin")return;try{const j=await api("/api/users");UL=j.users;MEU=j.me;renderUsers()}catch(e){if(e.message!=="auth")$("#umsg").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
 function renderUsers(){$("#utbl").innerHTML=`<thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อที่แสดง</th><th>สิทธิ์</th><th>สถานะ</th><th></th></tr></thead><tbody>${UL.map(u=>`<tr data-u="${esc(u.u)}">
  <td><b>${esc(u.u)}</b>${u.u===MEU?' <small style="color:var(--mut)">(คุณ)</small>':""}</td>
@@ -650,7 +711,7 @@ $("#addform").addEventListener("submit",async e=>{e.preventDefault();const m=$("
   m.innerHTML=`<div class="tmp">เพิ่ม <b>${esc(u)}</b> แล้ว · รหัสผ่านชั่วคราว: <code>${esc(pw)}</code><br>ส่งให้ผู้ใช้ ระบบจะบังคับเปลี่ยนรหัสตอน Login ครั้งแรก</div>`;
   $("#nu").value="";$("#nn").value="";$("#nr").value="viewer";$("#np").value=genPw()}catch(err){if(err.message!=="auth")m.innerHTML=`<div class="err">${esc(err.message)}</div>`}});
 /* ---------- routing ---------- */
-function route(){const v=["map","summary","table","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"map";if(v==="settings")loadUsers();
+function route(){const v=["map","summary","table","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"map";if(v==="settings"){loadUsers();loadLine()}
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.v===v?"page":"false"));
  if(v==="map"&&map)setTimeout(()=>map.invalidateSize(),30)}
 addEventListener("hashchange",route);
