@@ -97,7 +97,7 @@ const FIELDS = {
   rec: ["Date recive", "Date receive"], team: ["Team"], plan: ["Plan Date"], rem: ["Remark"],
   rep: ["Report Status"], adm: ["Admin Name"], psub: ["Plan Submit Report"],
   asv: ["Actual Survey Date"], asub: ["Actual Submit Report"],
-  hst: ["Huawei Status"], sdet: ["Status Detail"], supd: ["Status Update"], resub: ["Resubmit Report Date"],
+  hst: ["Huawei Status"], sdet: ["Status Detail"], supd: ["Status Update"], resub: ["Resubmit Report Date"], rej: ["Reject Date"],
   th: ["Height (m)", "Height", "Tower Height"], tt: ["Tower Type"],
   // payment fields: sent to admin accounts only
   price: ["Price (THB)"], p1: ["1st Pay 70% (THB)"], p1d: ["1st Pay Date"], p2: ["2nd Pay 30% (THB)"],
