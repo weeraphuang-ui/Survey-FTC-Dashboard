@@ -65,6 +65,8 @@ header h1 b{color:var(--acc)}
 .view{display:none;padding:16px 0 40px}.view.on{display:block}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .filters input{flex:1 1 220px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.qbox{flex:1 1 220px;position:relative;display:flex}.qbox input{flex:1;width:100%}.qbox .sres{top:50px;z-index:1200}
+.sres .row.act{background:#eef3f7}
 .filters select{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:0 0 10px}
 .legend button{background:none;border:0;padding:4px 2px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--mut);font-size:13px}
@@ -264,7 +266,7 @@ body.fsopen{overflow:hidden}
 <main class="wrap">
 <section class="view" id="v-map">
  <div class="filters">
-  <input id="q" type="search" placeholder="ค้นหารหัสไซต์ หรือ DU Name เช่น UBR7140" autocomplete="off" aria-label="ค้นหาไซต์">
+  <div class="qbox"><input id="q" type="search" placeholder="ค้นหารหัสไซต์ หรือ DU Name เช่น UBR7140" autocomplete="off" aria-label="ค้นหาไซต์" aria-controls="qres"><div class="sres hide" id="qres" role="listbox"></div></div>
   <select id="fLot" aria-label="Lot"></select><select id="fTeam" aria-label="ทีม"></select><select id="fAdm" aria-label="Admin"></select><select id="fSt" aria-label="สถานะ"></select><select id="fDay" aria-label="แผน Survey"></select><select id="fAct" aria-label="Survey จริง"></select>
  </div>
  <div class="legend" id="legend"></div>
@@ -475,7 +477,7 @@ function dOpts(id,k){const e=$(id),cur=e.value,f=DF[k],c=new Map();S.forEach(s=>
 /* ตัวกรองแบบเลือกได้หลายรายการ: ในหัวข้อเดียวกัน = หรือ, ต่างหัวข้อ = และ */
 const MS={"#fLot":new Set(),"#fTeam":new Set(),"#fAdm":new Set(),"#fSt":new Set(),"#fDay":new Set(),"#fAct":new Set()};
 const any=(set,f)=>!set.size||[...set].some(f);
-function filtered(){const q=$("#q").value.trim().toLowerCase(),L=MS["#fLot"],T=MS["#fTeam"],A=MS["#fAdm"],K=MS["#fSt"],D=MS["#fDay"],X=MS["#fAct"];
+function filtered(useQ){const q=useQ?$("#q").value.trim().toLowerCase():"",L=MS["#fLot"],T=MS["#fTeam"],A=MS["#fAdm"],K=MS["#fSt"],D=MS["#fDay"],X=MS["#fAct"];
  return S.filter(s=>(!q||(s.site+" "+s.du).toLowerCase().includes(q))&&(!L.size||L.has(s.lot))&&(!T.size||T.has(s.team))&&(!A.size||A.has(s.adm))&&any(K,k=>stOk(s,k))&&any(D,d=>dOk("plan",s,d))&&any(X,x=>dOk("act",s,x))&&!hidden.has(s.st))}
 const STG={todo:["— ยังไม่ Survey ทั้งหมด",s=>IDX(s)<3],wait:["— Survey แล้ว ยังไม่ส่ง Report",s=>s.st==="surveyed"||s.st==="photo"],review:["— ส่งแล้ว รอตรวจ (PM + Huawei)",s=>s.st==="pm"||s.st==="huawei"],sent:["— ส่ง Report แล้วทั้งหมด",SENT]};
 function stOk(s,K){return !K||(STG[K]?STG[K][1](s):s.st===K)}
@@ -568,13 +570,13 @@ function setFs(on){wrap.classList.toggle("fs",on);document.body.classList.toggle
 $("#fsOpen").onclick=()=>setFs(true);$("#fsClose").onclick=()=>setFs(false);
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&wrap.classList.contains("fs"))setFs(false)});
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#fpop").classList.contains("hide"))closePop();else if(wrap.classList.contains("fs"))setFs(false)}});
-function fsSearch(){const v=$("#fq").value;$("#q").value=v;drawMarkers();renderList();hilite();
- const q=v.trim().toLowerCase(),R=q?filtered().filter(s=>(s.site+" "+s.du).toLowerCase().includes(q)).slice(0,8):[];
+function fsSearch(){const v=$("#fq").value;
+ const q=v.trim().toLowerCase(),R=qList(v);
  $("#fres").innerHTML=R.map(s=>`<button type="button" class="row" data-s="${esc(s.site)}"><i class="dot" style="background:${HEX[s.st]}"></i><span><b>${esc(s.site)}</b><em>${esc(s.lot)} · ${esc(s.adm||"ยังไม่มี Admin")}</em></span><span class="r">${ST[s.st][2]}</span></button>`).join("")||(q?`<div class="empty">ไม่พบไซต์</div>`:"");
  $("#fres").classList.toggle("hide",!q)}
 $("#fq").addEventListener("input",fsSearch);
-$("#fq").addEventListener("keydown",e=>{if(e.key==="Enter"){const F=filtered();if(F.length===1){showDetail(F[0].site,true);$("#fres").classList.add("hide")}else fitAll()}});
-$("#fres").addEventListener("click",e=>{const b=e.target.closest(".row");if(b){showDetail(b.dataset.s,true);$("#fres").classList.add("hide")}});
+$("#fq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(goSite($("#fq").value))$("#fres").classList.add("hide")}});
+$("#fres").addEventListener("click",e=>{const b=e.target.closest(".row");if(b){goSite(b.dataset.s);$("#fres").classList.add("hide")}});
 /* ตัวกรองในโหมดเต็มจอ + จำค่าที่เลือกไว้ในเครื่อง (ทีม / Admin / แผน Survey / Survey จริง) */
 const FSP=[["#fsTeam","#fTeam"],["#fsAdm","#fAdm"],["#fsDay","#fDay"],["#fsAct","#fAct"],["#fsSt","#fSt"]],KEEP=["#fTeam","#fAdm","#fDay","#fAct","#fSt","#fLot"];
 const MSB=[["#fLot","#fLot"],["#fTeam","#fTeam"],["#fAdm","#fAdm"],["#fSt","#fSt"],["#fDay","#fDay"],["#fAct","#fAct"],...FSP];
@@ -618,7 +620,7 @@ if(store.get("st_mleg","")==="1")$("#mleg").classList.add("min");
 function renderMleg(){const e=$("#mleg");if(!e)return;const F=filtered(),all=S.filter(s=>true);let min=e.classList.contains("min");
  e.innerHTML=`<button type="button" class="mh" aria-expanded="${!min}">สีหมุด / สถานะ <span>${min?"▸":"▾"}</span></button>`+ORDER.filter(k=>S.some(s=>s.st===k)).map(k=>`<button type="button" class="mi${hidden.has(k)?" off":""}" data-k="${k}" title="${esc(ST[k][0])}"><i style="background:${HEX[k]}"></i>${ST[k][2]}<b>${F.filter(s=>s.st===k).length}</b></button>`).join("")
  +`<div class="mt">รูปทรง = ทีม</div>`+TEAMS.map(t=>`<div class="mi" style="cursor:default">${SHP(t)}${t?esc(t):"ไม่ระบุทีม"}<b>${F.filter(s=>(s.team||"")===t).length}</b></div>`).join("")}
-function renderList(){renderMleg();const F=filtered().sort((a,b)=>a.site.localeCompare(b.site));
+function renderList(){renderMleg();const F=filtered(true).sort((a,b)=>a.site.localeCompare(b.site));
  $("#list").innerHTML=F.length?F.map(s=>`<button type="button" class="row${s.site===sel?" sel":""}" data-s="${esc(s.site)}"><i class="dot" style="background:${HEX[s.st]}"></i><span><b>${esc(s.site)}</b><em>${esc(s.lot)} · ${esc(s.team||"–")} · ${esc(s.adm||"ยังไม่มี Admin")}</em></span><span class="r">${ST[s.st][2]}<br>${esc(s.asv||s.plan||"–")}</span></button>`).join(""):`<div class="empty">ไม่พบไซต์ที่ตรงกับการค้นหา</div>`}
 function detailHtml(s){
  const f=[["Lot",s.lot],["ทีมช่าง",s.team],["Admin Report",s.adm],["Tower Type",s.tt],["ความสูงเสา (ม.)",s.th],["วันรับงาน",s.rec],["แผน Survey",s.plan],["Survey จริง",s.asv],["แผนส่ง Report",s.psub],["ส่ง Report จริง",s.asub],["Reject Date",s.rej],["Resubmit Report",s.resub],["Huawei Status",s.hst],["Status Detail",s.sdet],["Report Status",s.rep],["หมายเหตุ",s.rem],["อัปเดตสถานะ",s.supd]];
@@ -639,8 +641,28 @@ document.addEventListener("click",async e=>{const cp=e.target.closest(".cp");if(
  if(e.target.closest(".fsdx"))$("#fsd").classList.remove("on")});
 $("#list").addEventListener("click",e=>{const b=e.target.closest(".row");if(b)showDetail(b.dataset.s,true)});
 $("#legend").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;hidden.has(k)?hidden.delete(k):hidden.add(k);render()});
-$("#q").addEventListener("input",()=>{drawMarkers();renderList();hilite()});
-$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){const F=filtered();if(F.length===1)showDetail(F[0].site,true);else fitAll()}});
+function qList(v){const q=v.trim().toLowerCase();if(!q)return [];
+ const sc=s=>{const a=s.site.toLowerCase();return a===q?0:a.startsWith(q)?1:a.includes(q)?2:3};
+ return S.filter(s=>(s.site+" "+s.du+" "+(s.adm||"")).toLowerCase().includes(q)).sort((a,b)=>sc(a)-sc(b)||a.site.localeCompare(b.site)).slice(0,10)}
+const resRow=s=>`<button type="button" class="row" role="option" data-s="${esc(s.site)}"><i class="dot" style="background:${HEX[s.st]}"></i><span><b>${esc(s.site)}</b><em>${esc(s.lot)} · ${esc(s.team||"")} · ${esc(s.adm||"ยังไม่มี Admin")}</em></span><span class="r">${ST[s.st][2]}</span></button>`;
+let qAct=-1;
+function qDrop(){const v=$("#q").value,R=qList(v),box=$("#qres");qAct=-1;
+ box.innerHTML=R.map(resRow).join("")||(v.trim()?`<div class="empty">ไม่พบไซต์</div>`:"");box.classList.toggle("hide",!v.trim())}
+function qHide(){$("#qres").classList.add("hide");qAct=-1}
+$("#qres").addEventListener("mousedown",e=>e.preventDefault());
+$("#qres").addEventListener("click",e=>{const b=e.target.closest(".row");if(b){$("#q").value=b.dataset.s;renderList();goSite(b.dataset.s);qHide()}});
+$("#q").addEventListener("blur",()=>setTimeout(qHide,150));
+$("#q").addEventListener("focus",()=>{if($("#q").value.trim())qDrop()});
+/* ค้นหาไซต์: ไม่กรองหมุดบนแผนที่ แค่ซูมไปที่ไซต์ที่ค้นเจอ (ค้นจากทุกไซต์) */
+function findSite(v){const q=v.trim().toLowerCase();if(!q)return null;
+ return S.find(s=>s.site.toLowerCase()===q||s.du.toLowerCase()===q)||S.find(s=>s.site.toLowerCase().startsWith(q))||S.find(s=>(s.site+" "+s.du).toLowerCase().includes(q))||null}
+function goSite(v){const s=findSite(v);if(!s)return false;if(hidden.has(s.st)){hidden.delete(s.st);render()}showDetail(s.site,true);return true}
+$("#q").addEventListener("input",()=>{renderList();qDrop()});
+$("#q").addEventListener("keydown",e=>{const rows=[...$("#qres").querySelectorAll(".row")];
+ if((e.key==="ArrowDown"||e.key==="ArrowUp")&&rows.length){e.preventDefault();qAct=(qAct+(e.key==="ArrowDown"?1:-1)+rows.length)%rows.length;rows.forEach((r,i)=>r.classList.toggle("act",i===qAct));rows[qAct].scrollIntoView({block:"nearest"});return}
+ if(e.key==="Escape"){qHide();return}
+ if(e.key==="Enter"){e.preventDefault();const pick=qAct>=0&&rows[qAct]?rows[qAct].dataset.s:(rows[0]&&rows[0].dataset.s);
+  if(pick){$("#q").value=pick;renderList();goSite(pick);qHide()}else if(!goSite($("#q").value))fitAll()}});
 
 /* ---------- summary ---------- */
 const tf=o=>esc(JSON.stringify(o));
