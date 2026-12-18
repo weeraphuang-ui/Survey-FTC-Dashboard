@@ -155,14 +155,14 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 .fb.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .chip.on{background:#fff1e8;border-color:#ffc9a8;color:#9a3b05}
 #tchips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px}#tchips:empty{display:none}
-#fpop{position:absolute;z-index:4000;padding:12px;box-shadow:0 8px 28px #0f1e2738}
-#fpop .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.px{border:0;background:none;font-size:18px;cursor:pointer;min-width:36px;min-height:36px}
-#fpop .ps{width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
-#fpop .pa{display:flex;gap:12px;margin:8px 0 4px}#fpop .pa button{background:none;border:0;color:#1d63c4;font-size:13px;font-weight:600;cursor:pointer;padding:4px 0}
-#fpop .opts{max-height:min(300px,45vh);overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:4px 0}
-#fpop label{display:flex;gap:8px;align-items:center;padding:7px 4px;font-size:14px;cursor:pointer}#fpop label:hover{background:var(--bg)}
-#fpop label input{width:18px;height:18px;flex:none;accent-color:var(--acc)}#fpop label span{flex:1;overflow-wrap:anywhere}#fpop label small{color:var(--mut)}
-#fpop .pf{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+:is(#fpop,#mpop){position:absolute;z-index:4000;padding:12px;box-shadow:0 8px 28px #0f1e2738}
+:is(#fpop,#mpop) .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.px{border:0;background:none;font-size:18px;cursor:pointer;min-width:36px;min-height:36px}
+:is(#fpop,#mpop) .ps{width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+:is(#fpop,#mpop) .pa{display:flex;gap:12px;margin:8px 0 4px}:is(#fpop,#mpop) .pa button{background:none;border:0;color:#1d63c4;font-size:13px;font-weight:600;cursor:pointer;padding:4px 0}
+:is(#fpop,#mpop) .opts{max-height:min(300px,45vh);overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:4px 0}
+:is(#fpop,#mpop) label{display:flex;gap:8px;align-items:center;padding:7px 4px;font-size:14px;cursor:pointer}:is(#fpop,#mpop) label:hover{background:var(--bg)}
+:is(#fpop,#mpop) label input{width:18px;height:18px;flex:none;accent-color:var(--acc)}:is(#fpop,#mpop) label span{flex:1;overflow-wrap:anywhere}:is(#fpop,#mpop) label small{color:var(--mut)}
+:is(#fpop,#mpop) .pf{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 /* summary v2 */
 .sgrid h3 small{font-size:14px;font-weight:500;color:var(--mut);margin-left:6px}
 .bar.big{height:30px;border-radius:8px;margin-bottom:16px}
@@ -198,6 +198,20 @@ body.fsopen{overflow:hidden}
 .fstop input{width:100%;min-height:48px;border:0;border-radius:24px;padding:8px 18px 8px 46px;box-shadow:0 2px 8px #0004;font-size:16px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%235b6b75' stroke-width='2.4'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='m13 13 5 5'/%3E%3C/svg%3E") no-repeat 16px center}
 .fstop select{min-height:44px;border:0;border-radius:24px;padding:6px 14px;box-shadow:0 2px 8px #0004;background:#fff;font-size:14px;font-weight:600;max-width:260px}
 .fchips{display:flex;gap:8px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px}.fchips::-webkit-scrollbar{display:none}.fchips select{flex:none;width:auto;max-width:150px;text-overflow:ellipsis}.fchips select.on{background:#0f1e27;color:#fff}
+.msrc{display:none!important}
+#mleg{position:absolute;right:10px;bottom:24px;z-index:600;background:#ffffffeb;border-radius:10px;box-shadow:0 1px 6px #0004;padding:6px 8px;font-size:12px;line-height:1.25;max-width:190px}
+#mleg .mh{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;border:0;background:none;font:inherit;font-weight:700;padding:2px 0 4px;cursor:pointer;color:#13202b}
+#mleg .mi{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;font:inherit;color:#13202b;padding:2px 0;cursor:pointer;text-align:left}
+#mleg .mi.off{opacity:.35;text-decoration:line-through}#mleg .mi b{margin-left:auto;font-weight:600;color:#5b6b78;padding-left:6px}
+#mleg i{width:11px;height:11px;border-radius:50%;flex:none;border:1.5px solid #fff;box-shadow:0 0 0 1px #0003}
+#mleg .mt{font-weight:700;margin:6px 0 2px;padding-top:5px;border-top:1px solid #0001}#mleg.min .mi,#mleg.min .mt{display:none}#mleg.min .mh{padding:0}
+.mapwrap.fs #mleg{bottom:28px}
+@media(max-width:700px){#mleg{font-size:11px;max-width:150px;padding:5px 7px}.mapwrap.fs #mleg{bottom:90px}}
+.msb{min-height:44px;padding:6px 30px 6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23556' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;text-align:left;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msb.on{background-color:#0f1e27;color:#fff;border-color:#0f1e27;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E")}
+.fchips .msb{flex:none;max-width:170px;min-height:40px;border-radius:24px;box-shadow:0 1px 4px #0003;border:0}
+#mpop{position:fixed;z-index:5000;width:min(320px,calc(100vw - 20px));background:var(--card);border:1px solid var(--line);border-radius:14px}
+#mpop .og{font-size:12px;color:var(--mut);font-weight:700;padding:8px 4px 2px}
 .freset{flex:none;border:0;border-radius:24px;padding:6px 14px;min-height:40px;background:#ff6a13;color:#fff;font-weight:700;font-size:13px;box-shadow:0 2px 8px #0004;cursor:pointer;white-space:nowrap}
 .fstop .btn{min-height:48px;border:0;border-radius:24px;box-shadow:0 2px 8px #0004}
 .sres{position:absolute;top:54px;left:0;right:0;background:#fff;border-radius:14px;box-shadow:0 6px 20px #0004;max-height:50vh;overflow:auto;padding:4px}
@@ -243,7 +257,7 @@ body.fsopen{overflow:hidden}
   </div>
   <div class="kpis" id="kpis"></div>
   <nav class="tabs" aria-label="มุมมอง">
-   <a class="tab" href="#map" data-v="map">แผนที่</a><a class="tab" href="#summary" data-v="summary">สรุป</a><a class="tab" href="#table" data-v="table">ตารางทั้งหมด</a><a class="tab" href="#settings" data-v="settings">ตั้งค่า</a>
+   <a class="tab" href="#map" data-v="map">แผนที่</a><a class="tab" href="#summary" data-v="summary">สรุป</a><a class="tab" href="#aging" data-v="aging">Report Aging</a><a class="tab" href="#table" data-v="table">ตารางทั้งหมด</a><a class="tab" href="#settings" data-v="settings">ตั้งค่า</a>
   </nav>
  </div>
 </header>
@@ -272,6 +286,7 @@ body.fsopen{overflow:hidden}
     <button class="btn" id="fsClose" type="button" aria-label="ออกจากเต็มจอ">✕<span class="fl"> ออกจากเต็มจอ</span></button>
    </div>
    <div class="fsd" id="fsd"></div>
+   <div id="mleg" aria-label="สีหมุดแต่ละสถานะ"></div>
   </div>
   <div class="side">
    <div class="card" id="detail"><div class="empty">แตะหมุดบนแผนที่หรือเลือกจากรายการ เพื่อดูรายละเอียดและนำทาง</div></div>
@@ -289,6 +304,25 @@ body.fsopen{overflow:hidden}
  <div class="card wide2" id="teamCard"><h3>สถานะแยกตามทีมช่าง</h3><div class="scroll"><table class="mtx" id="team"></table></div></div>
  <div class="card wide2 hide" id="payCard"><h3>การจ่ายเงินช่าง <span class="badge" style="background:#0f1e27">Admin</span></h3><div id="pay"></div></div>
 </div></section>
+
+<section class="view" id="v-aging">
+ <style>
+ .ak{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
+ .ak div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.ak b{display:block;font-size:28px;line-height:1.1}.ak span{font-size:13px;color:var(--mut)}
+ .atools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}.atools select{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px}
+ .ag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+ .ag.ok{background:#14a37f}.ag.late{background:#e0344f}.ag.over{background:#b42318}.ag.wait{background:#f2a20c}.ag.na{background:#9aa6ad}
+ .pbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);min-width:90px}.pbar i{display:block;height:100%}
+ #agtbl td,#agtbl th,#agadm td,#agadm th{white-space:nowrap}
+ .anote{font-size:13px;color:var(--mut);margin-top:8px}
+ </style>
+ <div class="ak" id="agk"></div>
+ <div class="card"><h3>สรุปราย Admin <small>Survey → ส่ง Report และ Reject → ส่งใหม่ (นับเป็นวัน)</small></h3><div class="scroll"><table class="mtx" id="agadm"></table></div>
+  <div class="anote">* = นับจากวันส่งครั้งแรก เพราะยังไม่มีบันทึกวัน Reject · ตรงแผน = ส่ง Report จริงไม่เกินวันแผนส่ง (Plan Submit Report) · ค้างเลยกำหนด = ยังไม่ส่งและเลยวันแผนส่งแล้ว · วันส่งใหม่ นับจากวัน Reject ถ้ามีบันทึก ถ้าไม่มีนับจากวันส่งครั้งแรก</div></div>
+ <div class="card" style="margin-top:14px"><h3>รายไซต์ <small id="agcnt"></small></h3>
+  <div class="atools"><select id="agA" aria-label="Admin"></select><select id="agF" aria-label="แสดง"><option value="">ทุกไซต์ที่ Survey แล้ว</option><option value="pend">ยังไม่ส่ง Report</option><option value="over">ค้างเลยกำหนด</option><option value="late">ส่งช้ากว่าแผน</option><option value="ok">ส่งตรงแผน</option><option value="rej">เคยถูก Reject</option></select></div>
+  <div class="scroll"><table class="mtx" id="agtbl"></table></div></div>
+</section>
 
 <section class="view" id="v-table">
  <div class="ttools"><input id="tq" type="search" placeholder="ค้นหาทุกคอลัมน์" aria-label="ค้นหาในตาราง"><button class="btn" id="tclear" type="button">ล้างตัวกรอง</button><button class="btn" id="tcsv" type="button">⤓ CSV</button><span id="tcount" style="align-self:center;color:var(--mut);font-size:14px"></span></div>
@@ -423,7 +457,7 @@ function status(o){
   return"pm"}
  if(o.asv)return has(note,"เก็บรูป","รูปไม่ครบ")?"photo":"surveyed";
  return plan&&plan<today?"late":"planned"}
-function load(rows){S=rows.map(o=>{o.site=o.site||String(o.du||"").slice(0,7);o.la=parseFloat(o.lat);o.lo=parseFloat(o.lon);o.geo=isFinite(o.la)&&isFinite(o.lo)&&o.la!==0;o.st=status(o);return o});render()}
+function load(rows){TEAMS=[];rows.forEach(o=>{const t=o.team||"";if(!TEAMS.includes(t))TEAMS.push(t)});S=rows.map(o=>{o.site=o.site||String(o.du||"").slice(0,7);o.la=parseFloat(o.lat);o.lo=parseFloat(o.lon);o.geo=isFinite(o.la)&&isFinite(o.lo)&&o.la!==0;o.st=status(o);return o});render()}
 const uniq=k=>[...new Set(S.map(s=>s[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"th"));
 /* ตัวกรองวันที่ 2 แบบ: แผน Survey (Plan Date) และ Survey จริง (Actual Survey Date) */
 const addD=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return +d};
@@ -438,8 +472,11 @@ function dOpts(id,k){const e=$(id),cur=e.value,f=DF[k],c=new Map();S.forEach(s=>
  e.innerHTML=`<option value="">${f.label}: ทั้งหมด</option>`+f.quick.concat(f.extra).map(([v,l])=>`<option value="${v}">${l} (${n(v)})</option>`).join("")+
  `<optgroup label="เลือกรายวัน">`+[...c].sort((a,b)=>a[0]-b[0]).map(([t,m])=>{const d=new Date(t);return `<option value="${t}">${f.label} ${TH[d.getDay()]} ${dd(d)}${t===+today?" (วันนี้)":""} – ${m} ไซต์</option>`}).join("")+`</optgroup>`;
  if([...e.options].some(o=>o.value===cur))e.value=cur}
-function filtered(){const q=$("#q").value.trim().toLowerCase(),L=$("#fLot").value,T=$("#fTeam").value,A=$("#fAdm").value,K=$("#fSt").value,D=$("#fDay").value,X=$("#fAct").value;
- return S.filter(s=>(!q||(s.site+" "+s.du).toLowerCase().includes(q))&&(!L||s.lot===L)&&(!T||s.team===T)&&(!A||s.adm===A)&&stOk(s,K)&&dOk("plan",s,D)&&dOk("act",s,X)&&!hidden.has(s.st))}
+/* ตัวกรองแบบเลือกได้หลายรายการ: ในหัวข้อเดียวกัน = หรือ, ต่างหัวข้อ = และ */
+const MS={"#fLot":new Set(),"#fTeam":new Set(),"#fAdm":new Set(),"#fSt":new Set(),"#fDay":new Set(),"#fAct":new Set()};
+const any=(set,f)=>!set.size||[...set].some(f);
+function filtered(){const q=$("#q").value.trim().toLowerCase(),L=MS["#fLot"],T=MS["#fTeam"],A=MS["#fAdm"],K=MS["#fSt"],D=MS["#fDay"],X=MS["#fAct"];
+ return S.filter(s=>(!q||(s.site+" "+s.du).toLowerCase().includes(q))&&(!L.size||L.has(s.lot))&&(!T.size||T.has(s.team))&&(!A.size||A.has(s.adm))&&any(K,k=>stOk(s,k))&&any(D,d=>dOk("plan",s,d))&&any(X,x=>dOk("act",s,x))&&!hidden.has(s.st))}
 const STG={todo:["— ยังไม่ Survey ทั้งหมด",s=>IDX(s)<3],wait:["— Survey แล้ว ยังไม่ส่ง Report",s=>s.st==="surveyed"||s.st==="photo"],review:["— ส่งแล้ว รอตรวจ (PM + Huawei)",s=>s.st==="pm"||s.st==="huawei"],sent:["— ส่ง Report แล้วทั้งหมด",SENT]};
 function stOk(s,K){return !K||(STG[K]?STG[K][1](s):s.st===K)}
 function stOpts(id){const e=$(id),cur=e.value;
@@ -447,14 +484,14 @@ function stOpts(id){const e=$(id),cur=e.value;
  if([...e.options].some(o=>o.value===cur))e.value=cur}
 function opts(id,label,vals){const e=$(id),cur=e.value;e.innerHTML=`<option value="">${label}: ทั้งหมด</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");if(vals.includes(cur))e.value=cur}
 function render(){
- opts("#fLot","Lot",uniq("lot"));opts("#fTeam","ทีม",uniq("team"));opts("#fAdm","Admin",uniq("adm"));opts("#fsTeam","ทีม",uniq("team"));opts("#fsAdm","Admin",uniq("adm"));stOpts("#fSt");stOpts("#fsSt");$("#fsSt").value=$("#fSt").value;dOpts("#fDay","plan");dOpts("#fsDay","plan");dOpts("#fAct","act");dOpts("#fsAct","act");$("#fsDay").value=$("#fDay").value;$("#fsAct").value=$("#fAct").value;restoreF();syncFs();
+ opts("#fLot","Lot",uniq("lot"));opts("#fTeam","ทีม",uniq("team"));opts("#fAdm","Admin",uniq("adm"));stOpts("#fSt");dOpts("#fDay","plan");dOpts("#fAct","act");restoreF();pruneMS();syncFs();
  const c=f=>S.filter(f).length,is=k=>s=>s.st===k;
  const k=[["ไซต์ทั้งหมด",S.length],["Survey แล้ว",c(SURV),"/"+S.length],["เลยแผน Survey",c(is("late")),"",1],["ส่ง Report แล้ว",c(SENT)],["รอ PM ตรวจ",c(is("pm"))],["รอ Huawei ตรวจ",c(is("huawei"))],["Completed",c(is("done"))],["Site Issue",c(is("problem")),"",1],["Reject",c(is("reject")),"",1]];
  if(isAdmin())k.push(["จ่ายแล้ว (บาท)",fmt(S.reduce((a,s)=>a+num(s.paid),0)),"ค้าง "+fmt(S.reduce((a,s)=>a+num(s.out),0))]);
  $("#kpis").innerHTML=k.map(([a,b,x,hot])=>`<div class="kpi${hot&&b?" hot":""}"><span>${a}</span><strong>${esc(b)}</strong>${x?`<small>${esc(x)}</small>`:""}</div>`).join("");
  $("#legend").innerHTML=ORDER.map(k=>`<button type="button" data-k="${k}" aria-pressed="${!hidden.has(k)}"><i class="dot" style="background:${HEX[k]}"></i>${ST[k][0]} (${c(is(k))})</button>`).join("");
  $("#payCard").classList.toggle("hide",!isAdmin());
- drawMarkers();renderList();renderSummary();renderTable();if(sel)showDetail(sel,false);
+ drawMarkers();renderList();renderSummary();renderAging();renderTable();if(sel)showDetail(sel,false);
 }
 
 /* ---------- map (Leaflet) ---------- */
@@ -484,13 +521,25 @@ function drawMarkers(){if(!map)return;const F=new Set(filtered().map(s=>s.site))
  markers.forEach(m=>map.removeLayer(m));markers.clear();
  for(const s of S){if(!s.geo||!F.has(s.site))continue;
   const t=lblText(s);
-  const icon=L.divIcon({className:"pin",iconSize:[30,40],iconAnchor:[15,39],html:`<div class="pw">${PIN(HEX[s.st])}${t?`<span class="pl">${esc(t)}</span>`:""}</div>`});
+  const icon=L.divIcon({className:"pin",iconSize:[30,40],iconAnchor:[15,39],html:`<div class="pw">${PIN(HEX[s.st],s.team)}${t?`<span class="pl">${esc(t)}</span>`:""}</div>`});
   const m=L.marker([s.la,s.lo],{icon,keyboard:false,title:s.site+" · "+ST[s.st][0]}).addTo(map);
   m.on("click",()=>showDetail(s.site,false));markers.set(s.site,m)}
  if(!fitted&&markers.size){fitAll();fitted=true}
  hilite();declutter();
 }
-const PIN=c=>`<svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 38.5S2.5 23.6 2.5 14.6a12.5 12.5 0 0 1 25 0C27.5 23.6 15 38.5 15 38.5z" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14.6" r="4.8" fill="#fff"/></svg>`;
+/* รูปทรงหมุดแยกตามทีม (สี = สถานะ) ทีมใหม่ได้รูปทรงถัดไปอัตโนมัติ เรียงตามลำดับที่ทีมปรากฏในชีต */
+const SHAPES=[
+ ["M15 38.5S2.5 23.6 2.5 14.6a12.5 12.5 0 0 1 25 0C27.5 23.6 15 38.5 15 38.5z",14.6,"หยดน้ำ"],
+ ["M5 2h20a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3h-6l-4 13.5-4-13.5H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z",13.5,"สี่เหลี่ยม"],
+ ["M15 1.5 28 14.6 15 38.5 2 14.6z",14.6,"ข้าวหลามตัด"],
+ ["M15 1.5 27 8.5V21l-8 4.5-4 13-4-13-8-4.5V8.5z",14.5,"หกเหลี่ยม"],
+ ["M2.5 3h25L15 38.5z",12,"สามเหลี่ยม"],
+ ["M15 1.5 27 6v9c0 9-6 16.5-12 23.5C9 31.5 3 24 3 15V6z",14.5,"โล่"]];
+let TEAMS=[];
+const teamIdx=t=>{const i=TEAMS.indexOf(t||"");return i<0?0:i%SHAPES.length};
+const ini=t=>(String(t||"?").trim()[0]||"?").toUpperCase();
+const PIN=(c,team)=>{const [d,cy]=SHAPES[teamIdx(team)];return `<svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true"><path d="${d}" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="${cy}" r="6.2" fill="#fff"/><text x="15" y="${cy+3.6}" text-anchor="middle" font-size="10" font-weight="700" font-family="sans-serif" fill="${c}">${esc(ini(team))}</text></svg>`};
+const SHP=(team,c="#5b6b78")=>{const [d]=SHAPES[teamIdx(team)];return `<svg width="13" height="17" viewBox="0 0 30 40" aria-hidden="true" style="flex:none"><path d="${d}" fill="${c}" stroke="#fff" stroke-width="2"/></svg>`};
 /* ซ่อนป้ายที่ทับกัน (แบบ Google Maps) : ป้ายของหมุดที่เลือกได้ก่อน แล้วไล่ตามลำดับ */
 function declutter(){if(!map||!markers.size)return;
  const pts=[...markers].map(([k,m])=>[k,m,map.latLngToContainerPoint(m.getLatLng())]);
@@ -527,23 +576,52 @@ $("#fq").addEventListener("input",fsSearch);
 $("#fq").addEventListener("keydown",e=>{if(e.key==="Enter"){const F=filtered();if(F.length===1){showDetail(F[0].site,true);$("#fres").classList.add("hide")}else fitAll()}});
 $("#fres").addEventListener("click",e=>{const b=e.target.closest(".row");if(b){showDetail(b.dataset.s,true);$("#fres").classList.add("hide")}});
 /* ตัวกรองในโหมดเต็มจอ + จำค่าที่เลือกไว้ในเครื่อง (ทีม / Admin / แผน Survey / Survey จริง) */
-const FSP=[["#fsTeam","#fTeam"],["#fsAdm","#fAdm"],["#fsDay","#fDay"],["#fsAct","#fAct"],["#fsSt","#fSt"]],KEEP=["#fTeam","#fAdm","#fDay","#fAct"];
+const FSP=[["#fsTeam","#fTeam"],["#fsAdm","#fAdm"],["#fsDay","#fDay"],["#fsAct","#fAct"],["#fsSt","#fSt"]],KEEP=["#fTeam","#fAdm","#fDay","#fAct","#fSt","#fLot"];
+const MSB=[["#fLot","#fLot"],["#fTeam","#fTeam"],["#fAdm","#fAdm"],["#fSt","#fSt"],["#fDay","#fDay"],["#fAct","#fAct"],...FSP];
+MSB.forEach(([id,k])=>{const s=$(id);s.classList.add("msrc");s.tabIndex=-1;const b=document.createElement("button");b.type="button";b.className="msb";b.dataset.k=k;b.id="b"+id.slice(1);b.setAttribute("aria-haspopup","listbox");b.setAttribute("aria-label",s.getAttribute("aria-label"));s.after(b)});
+const msOpts=k=>[...$(k).querySelectorAll("option")].filter(o=>o.value).map(o=>({v:o.value,t:o.textContent,g:o.parentElement.tagName==="OPTGROUP"?o.parentElement.label:""}));
+const msLabel=k=>$(k).options[0]?$(k).options[0].textContent.split(":")[0]:"";
 let restored=false;
-function restoreF(){if(restored)return;restored=true;KEEP.forEach(id=>{const v=store.get("st_f"+id,"");if(v&&[...$(id).options].some(o=>o.value===v))$(id).value=v});drawMarkers();renderList()}
-function saveF(){KEEP.forEach(id=>store.set("st_f"+id,$(id).value))}
-function syncFs(){FSP.forEach(([a,b])=>{if([...$(a).options].some(o=>o.value===$(b).value))$(a).value=$(b).value;$(a).classList.toggle("on",!!$(a).value)});
- $("#fsReset").classList.toggle("hide",!FSP.some(([,b])=>$(b).value))}
-FSP.forEach(([a,b])=>{$(a).addEventListener("change",()=>{$(b).value=$(a).value;saveF();syncFs();drawMarkers();renderList();hilite();fitAll()});
- $(b).addEventListener("change",()=>{saveF();syncFs()})});
-$("#fsReset").onclick=()=>{FSP.forEach(([,b])=>$(b).value="");saveF();syncFs();drawMarkers();renderList();hilite();fitAll()};
-[["#fDay"],["#fAct"]].forEach(([b])=>{
- $(b).addEventListener("change",()=>{if($(b).value)fitAll()})});
+function restoreF(){if(restored||!S.length)return;restored=true;KEEP.forEach(id=>{const v=store.get("st_f"+id,"");if(v)v.split("|").forEach(x=>MS[id].add(x))});pruneMS();drawMarkers();renderList()}
+function pruneMS(){Object.keys(MS).forEach(k=>{const ok=new Set(msOpts(k).map(o=>o.v));[...MS[k]].forEach(v=>{if(!ok.has(v))MS[k].delete(v)})})}
+function saveF(){KEEP.forEach(id=>store.set("st_f"+id,[...MS[id]].join("|")))}
+function syncFs(){document.querySelectorAll(".msb").forEach(b=>{const k=b.dataset.k,set=MS[k],o=msOpts(k),L=msLabel(k);
+  b.textContent=!set.size?`${L}: ทั้งหมด`:set.size===1?(o.find(x=>x.v===[...set][0])||{t:""}).t.replace(/\s*[(–].*$/,""):`${L}: ${set.size} รายการ`;b.classList.toggle("on",!!set.size)});
+ $("#fsReset").classList.toggle("hide",!FSP.some(([,b])=>MS[b].size))}
+function applyF(fit){saveF();syncFs();drawMarkers();renderList();hilite();if(fit||wrap.classList.contains("fs"))fitAll()}
+let mpK=null;
+function closeMP(){const p=$("#mpop");if(p)p.remove();mpK=null}
+function openMP(b){const k=b.dataset.k;if(mpK===k){closeMP();return}closeMP();mpK=k;
+ const p=document.createElement("div");p.id="mpop";p.setAttribute("role","dialog");p.setAttribute("aria-label",msLabel(k));
+ p.innerHTML=`<div class="ph"><b>${esc(msLabel(k))}</b><button type="button" class="px" aria-label="ปิด">✕</button></div><input class="ps" type="search" placeholder="ค้นหา" aria-label="ค้นหาตัวเลือก"><div class="pa"><button type="button" data-a="all">เลือกทั้งหมด</button><button type="button" data-a="none">ล้าง</button></div><div class="opts"></div><div class="pf"><button type="button" class="btn pri" data-a="ok">ตกลง</button></div>`;
+ (wrap.classList.contains("fs")?wrap:document.body).appendChild(p);
+ const draw=()=>{const q=p.querySelector(".ps").value.trim().toLowerCase();let g="";
+  p.querySelector(".opts").innerHTML=msOpts(k).filter(o=>!q||o.t.toLowerCase().includes(q)).map(o=>{const head=o.g&&o.g!==g?`<div class="og">${esc(o.g)}</div>`:"";g=o.g;
+   return head+`<label><input type="checkbox" value="${esc(o.v)}"${MS[k].has(o.v)?" checked":""}><span>${esc(o.t)}</span></label>`}).join("")||`<div class="empty">ไม่พบ</div>`};
+ draw();
+ const r=b.getBoundingClientRect(),W=p.offsetWidth;p.style.left=Math.max(10,Math.min(r.left,innerWidth-W-10))+"px";
+ const top=r.bottom+6,H=p.offsetHeight;p.style.top=(top+H>innerHeight-10?Math.max(10,r.top-H-6):top)+"px";
+ p.addEventListener("input",e=>{if(e.target.classList.contains("ps"))draw()});
+ p.addEventListener("change",e=>{const c=e.target;if(c.type!=="checkbox")return;c.checked?MS[k].add(c.value):MS[k].delete(c.value);applyF(k==="#fDay"||k==="#fAct")});
+ p.addEventListener("click",e=>{const a=e.target.closest("[data-a]"),x=e.target.closest(".px");if(x||a&&a.dataset.a==="ok"){closeMP();return}if(!a)return;
+  if(a.dataset.a==="all")msOpts(k).forEach(o=>MS[k].add(o.v));else MS[k].clear();draw();applyF(true)});
+ p.querySelector(".ps").focus({preventScroll:true})}
+document.addEventListener("click",e=>{const b=e.target.closest(".msb");if(b){openMP(b);return}if(mpK&&!e.target.closest("#mpop"))closeMP()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&mpK)closeMP()});
+$("#fsReset").onclick=()=>{FSP.forEach(([,b])=>MS[b].clear());applyF(true)};
 
+$("#mleg").addEventListener("click",e=>{const m=e.target.closest(".mh"),b=e.target.closest(".mi");
+ if(m){$("#mleg").classList.toggle("min");store.set("st_mleg",$("#mleg").classList.contains("min")?"1":"");renderMleg();return}
+ if(b){const k=b.dataset.k;hidden.has(k)?hidden.delete(k):hidden.add(k);render()}});
+if(store.get("st_mleg","")==="1")$("#mleg").classList.add("min");
 /* ---------- list + detail ---------- */
-function renderList(){const F=filtered().sort((a,b)=>a.site.localeCompare(b.site));
+function renderMleg(){const e=$("#mleg");if(!e)return;const F=filtered(),all=S.filter(s=>true);let min=e.classList.contains("min");
+ e.innerHTML=`<button type="button" class="mh" aria-expanded="${!min}">สีหมุด / สถานะ <span>${min?"▸":"▾"}</span></button>`+ORDER.filter(k=>S.some(s=>s.st===k)).map(k=>`<button type="button" class="mi${hidden.has(k)?" off":""}" data-k="${k}" title="${esc(ST[k][0])}"><i style="background:${HEX[k]}"></i>${ST[k][2]}<b>${F.filter(s=>s.st===k).length}</b></button>`).join("")
+ +`<div class="mt">รูปทรง = ทีม</div>`+TEAMS.map(t=>`<div class="mi" style="cursor:default">${SHP(t)}${t?esc(t):"ไม่ระบุทีม"}<b>${F.filter(s=>(s.team||"")===t).length}</b></div>`).join("")}
+function renderList(){renderMleg();const F=filtered().sort((a,b)=>a.site.localeCompare(b.site));
  $("#list").innerHTML=F.length?F.map(s=>`<button type="button" class="row${s.site===sel?" sel":""}" data-s="${esc(s.site)}"><i class="dot" style="background:${HEX[s.st]}"></i><span><b>${esc(s.site)}</b><em>${esc(s.lot)} · ${esc(s.team||"–")} · ${esc(s.adm||"ยังไม่มี Admin")}</em></span><span class="r">${ST[s.st][2]}<br>${esc(s.asv||s.plan||"–")}</span></button>`).join(""):`<div class="empty">ไม่พบไซต์ที่ตรงกับการค้นหา</div>`}
 function detailHtml(s){
- const f=[["Lot",s.lot],["ทีมช่าง",s.team],["Admin Report",s.adm],["Tower Type",s.tt],["ความสูงเสา (ม.)",s.th],["วันรับงาน",s.rec],["แผน Survey",s.plan],["Survey จริง",s.asv],["แผนส่ง Report",s.psub],["ส่ง Report จริง",s.asub],["Resubmit Report",s.resub],["Huawei Status",s.hst],["Status Detail",s.sdet],["Report Status",s.rep],["หมายเหตุ",s.rem],["อัปเดตสถานะ",s.supd]];
+ const f=[["Lot",s.lot],["ทีมช่าง",s.team],["Admin Report",s.adm],["Tower Type",s.tt],["ความสูงเสา (ม.)",s.th],["วันรับงาน",s.rec],["แผน Survey",s.plan],["Survey จริง",s.asv],["แผนส่ง Report",s.psub],["ส่ง Report จริง",s.asub],["Reject Date",s.rej],["Resubmit Report",s.resub],["Huawei Status",s.hst],["Status Detail",s.sdet],["Report Status",s.rep],["หมายเหตุ",s.rem],["อัปเดตสถานะ",s.supd]];
  if(isAdmin())f.push(["ราคา (บาท)",s.price],["งวด 1 (บาท)",s.p1&&`${s.p1}${s.p1d?" · จ่าย "+s.p1d:""}`],["งวด 1 สุทธิ (หัก 3%)",s.net1],["งวด 2 (บาท)",s.p2&&`${s.p2}${s.p2d?" · จ่าย "+s.p2d:""}`],["งวด 2 สุทธิ (หัก 3%)",s.net2],["จ่ายแล้ว (บาท)",s.paid],["ค้างจ่าย (บาท)",s.out]);
  f.push(["พิกัด",s.geo?`${s.la.toFixed(6)}, ${s.lo.toFixed(6)}`:"ไม่มีพิกัด"]);
  const q=s.geo?`${s.la},${s.lo}`:"";
@@ -561,7 +639,7 @@ document.addEventListener("click",async e=>{const cp=e.target.closest(".cp");if(
  if(e.target.closest(".fsdx"))$("#fsd").classList.remove("on")});
 $("#list").addEventListener("click",e=>{const b=e.target.closest(".row");if(b)showDetail(b.dataset.s,true)});
 $("#legend").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;hidden.has(k)?hidden.delete(k):hidden.add(k);render()});
-["#q","#fLot","#fTeam","#fAdm","#fSt","#fDay","#fAct"].forEach(id=>$(id).addEventListener("input",()=>{drawMarkers();renderList();hilite()}));
+$("#q").addEventListener("input",()=>{drawMarkers();renderList();hilite()});
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){const F=filtered();if(F.length===1)showDetail(F[0].site,true);else fitAll()}});
 
 /* ---------- summary ---------- */
@@ -604,6 +682,40 @@ function renderSummary(){const n=S.length,cnt=k=>S.filter(s=>s.st===k).length,pc
   $("#pay").innerHTML=`<div class="money"><div><span>มูลค่างานที่มีราคา</span><b>${fmt(sum(S,"price"))}</b></div><div><span>จ่ายแล้ว</span><b>${fmt(sum(S,"paid"))}</b></div><div><span>ค้างจ่าย</span><b style="color:var(--acc)">${fmt(sum(S,"out"))}</b></div></div><div class="scroll"><table><thead><tr><th>Lot</th><th class="num">มีราคา</th><th class="num">มูลค่า</th><th class="num">จ่ายแล้ว</th><th class="num">ค้าง</th><th class="num">Completed รอจ่ายงวด 2</th></tr></thead><tbody>${uniq("lot").map(l=>{const g=S.filter(s=>s.lot===l);return `<tr><td>${esc(l)}</td><td class="num">${g.filter(s=>num(s.price)).length}/${g.length}</td><td class="num">${fmt(sum(g,"price"))}</td><td class="num">${fmt(sum(g,"paid"))}</td><td class="num">${fmt(sum(g,"out"))}</td><td class="num">${g.filter(s=>s.st==="done"&&!s.p2d&&num(s.p2)).length}</td></tr>`}).join("")}</tbody></table></div>`}
  else $("#pay").innerHTML="";
 }
+/* ---------- Report aging ---------- */
+const DAY=864e5,dif=(a,b)=>Math.round((a-b)/DAY),avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length):null,f1=v=>v===null?"–":(Math.round(v*10)/10).toString();
+function agRow(s){const sv=pd(s.asv),ps=pd(s.psub),sb=pd(s.asub),rs=pd(s.resub),rj=pd(s.rej);
+ const o={s,sv,ps,sb,rs,rj,days:sv&&sb?dif(sb,sv):null,open:sv&&!sb?dif(today,sv):null,rejd:rs&&(rj||sb)?dif(rs,rj||sb):null,rejBase:rj?"rej":"sub",rej:!!(rs||rj||s.st==="reject")};
+ if(sb)o.res=ps?(sb<=ps?["ok","ตรงแผน"]:["late",`ช้า ${dif(sb,ps)} วัน`]):["na","ไม่มีแผน"];
+ else o.res=!ps?["na","ไม่มีแผน"]:ps<today?["over",`เลยกำหนด ${dif(today,ps)} วัน`]:["wait",ps.getTime()===today.getTime()?"ครบกำหนดวันนี้":`เหลือ ${dif(ps,today)} วัน`];
+ return o}
+function renderAging(){const R=S.filter(s=>pd(s.asv)).map(agRow),A=uniq("adm");
+ const sub=R.filter(r=>r.sb),ok=sub.filter(r=>r.res[0]==="ok"),late=sub.filter(r=>r.res[0]==="late"),over=R.filter(r=>r.res[0]==="over"),wait=R.filter(r=>r.res[0]==="wait"),rej=R.filter(r=>r.rej);
+ const ds=sub.map(r=>r.days).filter(v=>v!==null&&v>=0),rd=rej.map(r=>r.rejd).filter(v=>v!==null);
+ $("#agk").innerHTML=[["Survey แล้ว",R.length],["ส่ง Report แล้ว",sub.length],["ส่งตรงแผน",ok.length,ok.length+late.length?Math.round(ok.length/(ok.length+late.length)*100)+"%":""],["ส่งช้ากว่าแผน",late.length],["ยังไม่ส่ง (ยังไม่ถึงกำหนด)",wait.length],["ค้างเลยกำหนด",over.length],["เฉลี่ย Survey → ส่ง",f1(avg(ds)),"วัน"],["เคยถูก Reject",rej.length],["เฉลี่ยส่งใหม่หลัง Reject",f1(avg(rd)),"วัน"]]
+  .map(([t,v,u])=>`<div><b>${v}${u?` <small style="font-size:14px;color:var(--mut)">${u}</small>`:""}</b><span>${t}</span></div>`).join("");
+ const rows=A.concat(R.some(r=>!r.s.adm)?[""]:[]).map(a=>{const g=R.filter(r=>(r.s.adm||"")===a),gs=g.filter(r=>r.sb),go=gs.filter(r=>r.res[0]==="ok"),gl=gs.filter(r=>r.res[0]==="late"),gv=g.filter(r=>r.res[0]==="over"),gw=g.filter(r=>r.res[0]==="wait"),gr=g.filter(r=>r.rej);
+  const d=gs.map(r=>r.days).filter(v=>v!==null&&v>=0),rr=gr.map(r=>r.rejd).filter(v=>v!==null),pb=go.length+gl.length,pc=pb?go.length/pb*100:0;
+  return {a,pb,n:g.length,s:gs.length,o:go.length,l:gl.length,v:gv.length,w:gw.length,d:avg(d),mx:d.length?Math.max(...d):null,r:gr.length,rr:avg(rr),pc}});
+ const z=v=>v?v:'<span class="z">·</span>';
+ $("#agadm").innerHTML=`<thead><tr><th>Admin</th><th class="num">Survey แล้ว</th><th class="num">ส่งแล้ว</th><th class="num">ตรงแผน</th><th class="num">ช้ากว่าแผน</th><th class="num">ยังไม่ถึงกำหนด</th><th class="num">ค้างเลยกำหนด</th><th>% ตรงแผน</th><th class="num">เฉลี่ย Survey→ส่ง (วัน)</th><th class="num">นานสุด (วัน)</th><th class="num">ถูก Reject</th><th class="num">เฉลี่ยส่งใหม่ (วัน)</th></tr></thead><tbody>`+
+  rows.map(x=>`<tr><td><button type="button" class="lk" data-aga="${esc(x.a)}">${x.a?esc(x.a):'<span style="color:var(--mut)">ไม่ระบุ</span>'}</button></td><td class="num">${x.n}</td><td class="num">${z(x.s)}</td><td class="num" style="color:#14a37f;font-weight:700">${z(x.o)}</td><td class="num" style="color:#e0344f;font-weight:700">${z(x.l)}</td><td class="num">${z(x.w)}</td><td class="num" style="color:#b42318;font-weight:700">${z(x.v)}</td>
+   <td>${x.pb?`<div style="display:flex;gap:6px;align-items:center"><div class="pbar"><i style="width:${x.pc}%;background:#14a37f"></i><i style="width:${100-x.pc}%;background:#e0344f"></i></div><b>${Math.round(x.pc)}%</b></div>`:'<span class="z">–</span>'}</td>
+   <td class="num"><b>${f1(x.d)}</b></td><td class="num">${x.mx??"–"}</td><td class="num">${z(x.r)}</td><td class="num">${f1(x.rr)}</td></tr>`).join("")+
+  `<tr class="tot"><td>รวม</td><td class="num">${R.length}</td><td class="num">${sub.length}</td><td class="num">${ok.length}</td><td class="num">${late.length}</td><td class="num">${wait.length}</td><td class="num">${over.length}</td><td>${ok.length+late.length?Math.round(ok.length/(ok.length+late.length)*100)+"%":"–"}</td><td class="num">${f1(avg(ds))}</td><td class="num">${ds.length?Math.max(...ds):"–"}</td><td class="num">${rej.length}</td><td class="num">${f1(avg(rd))}</td></tr></tbody>`;
+ const sa=$("#agA"),cur=sa.value;sa.innerHTML=`<option value="">Admin: ทั้งหมด</option>`+A.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join("");if(A.includes(cur))sa.value=cur;
+ renderAgTbl(R)}
+function renderAgTbl(R){R=R||S.filter(s=>pd(s.asv)).map(agRow);const a=$("#agA").value,f=$("#agF").value;
+ const L=R.filter(r=>(!a||r.s.adm===a)&&(!f||(f==="pend"?!r.sb:f==="rej"?r.rej:r.res[0]===f)))
+  .sort((x,y)=>{const w=r=>({over:0,wait:1,late:2,ok:3,na:4})[r.res[0]];return w(x)-w(y)||(y.open??y.days??0)-(x.open??x.days??0)});
+ const D=d=>d?`${d.getDate()}/${d.getMonth()+1}`:"–";
+ $("#agcnt").textContent=`${L.length} ไซต์`;
+ $("#agtbl").innerHTML=`<thead><tr><th>ไซต์</th><th>Lot</th><th>Admin</th><th>Survey จริง</th><th>แผนส่ง</th><th>ส่งจริง</th><th class="num">Survey→ส่ง (วัน)</th><th>เทียบแผน</th><th>Reject</th><th>ส่งใหม่</th><th class="num">ส่งใหม่ใช้ (วัน)</th><th>สถานะ</th></tr></thead><tbody>`+
+  (L.map(r=>`<tr><td><button type="button" class="lk" data-go="${esc(r.s.site)}">${esc(r.s.site)}</button></td><td>${esc((r.s.lot||"").replace(" FTC",""))}</td><td>${esc(r.s.adm||"–")}</td><td>${D(r.sv)}</td><td>${D(r.ps)}</td><td>${D(r.sb)}</td>
+   <td class="num">${r.days!==null?`<b>${r.days}</b>`:`<span style="color:var(--mut)">ผ่านไป ${r.open} วัน</span>`}</td><td><span class="ag ${r.res[0]}">${r.res[1]}</span></td>
+   <td>${r.rj?D(r.rj):r.rej?'<span style="color:var(--mut)">ไม่ได้บันทึก</span>':"–"}</td><td>${D(r.rs)}</td><td class="num">${r.rejd!==null?`<b>${r.rejd}</b>${r.rejBase==="sub"?'<small style="color:var(--mut)"> *</small>':""}`:"–"}</td><td>${badge(r.s.st)}</td></tr>`).join("")||`<tr><td colspan="12"><div class="empty">ไม่มีไซต์ตามตัวกรอง</div></td></tr>`)+`</tbody>`}
+$("#agA").addEventListener("change",()=>renderAgTbl());$("#agF").addEventListener("change",()=>renderAgTbl());
+document.addEventListener("click",e=>{const b=e.target.closest("[data-aga]");if(b){$("#agA").value=b.dataset.aga;$("#agF").value="";renderAgTbl();$("#agtbl").scrollIntoView({behavior:"smooth",block:"start"})}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){location.hash="map";setTimeout(()=>{map&&map.invalidateSize();showDetail(b.dataset.go,true)},60)}});
 
 /* ---------- table : ตัวกรองทุกคอลัมน์ ---------- */
@@ -711,7 +823,7 @@ $("#addform").addEventListener("submit",async e=>{e.preventDefault();const m=$("
   m.innerHTML=`<div class="tmp">เพิ่ม <b>${esc(u)}</b> แล้ว · รหัสผ่านชั่วคราว: <code>${esc(pw)}</code><br>ส่งให้ผู้ใช้ ระบบจะบังคับเปลี่ยนรหัสตอน Login ครั้งแรก</div>`;
   $("#nu").value="";$("#nn").value="";$("#nr").value="viewer";$("#np").value=genPw()}catch(err){if(err.message!=="auth")m.innerHTML=`<div class="err">${esc(err.message)}</div>`}});
 /* ---------- routing ---------- */
-function route(){const v=["map","summary","table","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"map";if(v==="settings"){loadUsers();loadLine()}
+function route(){const v=["map","summary","aging","table","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"map";if(v==="settings"){loadUsers();loadLine()}
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.v===v?"page":"false"));
  if(v==="map"&&map)setTimeout(()=>map.invalidateSize(),30)}
 addEventListener("hashchange",route);
