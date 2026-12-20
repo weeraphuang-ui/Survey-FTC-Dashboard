@@ -284,7 +284,7 @@ function siteStatus(o, today) {
   const fixed = LBL[nrm(o.sdet)];
   if (fixed && !["planned", "late", "surveyed"].includes(fixed)) return fixed;
   const rep = String(o.rep || "").trim().toLowerCase(), det = o.sdet || "", note = (o.rem || "") + " " + det, plan = pdate(o.plan);
-  if (has(o.hst, "completed") || rep === "pass" || o.p2d || (has(det, "ผ่าน") && !has(det, "ไม่ผ่าน"))) return "done";
+  if (has(o.hst, "completed") || rep === "pass" || (has(det, "ผ่าน") && !has(det, "ไม่ผ่าน"))) return "done";
   if (has(note, "ติดปัญหา") || has(o.hst, "problem")) return "problem";
   if (o.asub || o.resub) {
     if (!o.resub && (has(det, "reject", "ไม่ผ่าน") || rep === "fail")) return "reject";
